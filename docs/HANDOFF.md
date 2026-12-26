@@ -68,3 +68,11 @@ node tools/lock.mjs release $job.token "Pushed peterkuo/us-medbill-shield, enabl
 ## 已知限制與下一步
 - 本工具為參考試算與信件草稿工具，非正式法律／醫療帳務／稅務意見；各州州法（如 CA/NY/WA/IL 更寬鬆之 FPL 門檻）與各醫院 FAP 細則仍以醫院實際政策為準。
 - 轉正（移除 `Beta`）前需補齊 5 角色黑盒假人驗貨（Persona QA）並依後續決策評估是否擴充 18 語 UI。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T09:26:57.909Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/us-medbill-shield（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/us-medbill-shield/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs us-medbill-shield --sync --queue` 投遞至 `webApps` 待合批收錄。
