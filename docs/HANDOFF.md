@@ -32,9 +32,31 @@
 - 投遞佇列發布（於 `../webapp-kit`）：`node tools/publish-app.mjs us-medbill-shield --publish --queue`
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- GitHub Repo：`peterkuo/us-medbill-shield`（public，預設分支 `main`）
+- GitHub Repo：`peterkuo/us-medbill-shield`（public，預設分支 `main`）— **尚未建立（受全工作區 `gh-throttle.mjs` 冷卻攔截）**
+- 冷卻狀態：由 `jp-noshi-guide-dev` 觸發 `GitHub createRepository secondary rate limit`，全域冷卻至 **`2026-12-26T05:41:21.142Z`（台北時間 `13:41:21`）**，本次遵守規範未硬闖重試。
+- 本機提交：乾淨工作區已提交於 `main`（`b1dcf9c8c1ae0b01273758c6791bdae29add675a`）。
 - Pages 來源：`main` / `/`
-- 正式網址：`https://peterkuo.github.io/us-medbill-shield/`
+- 正式網址（建倉後啟用）：`https://peterkuo.github.io/us-medbill-shield/`
+
+### 一鍵補推與投遞佇列指令（冷卻結束後執行）
+```powershell
+# 1. 確認冷卻結束並取得建倉節流權
+Set-Location C:\projects\webApp\webapp-kit
+node tools/gh-throttle.mjs acquire --wait 90 --owner us-medbill-shield-push
+
+# 2. 取得專案鎖、建立公開倉並推送 main、啟用 GitHub Pages
+$job = node tools/lock.mjs acquire us-medbill-shield us-medbill-shield-push "Create repo, enable Pages, and enqueue" | ConvertFrom-Json
+Set-Location C:\projects\webApp\us-medbill-shield
+gh repo create peterkuo/us-medbill-shield --public --source . --remote origin --description "US Hospital Bill 501(r) Shield - Check ACA 501(r) Charity Care FPL eligibility and generate CPT itemized bill & No Surprises Act dispute letters locally." --homepage "https://peterkuo.github.io/us-medbill-shield/" --push
+gh api --method POST repos/peterkuo/us-medbill-shield/pages -f "source[branch]=main" -f "source[path]=/"
+
+# 3. 透過 publish-app.mjs 投遞至 webApps 公關佇列並釋放鎖
+$env:WEBAPP_LOCK_TOKEN = $job.token
+Set-Location C:\projects\webApp\webapp-kit
+node tools/publish-app.mjs us-medbill-shield --publish --queue
+Remove-Item Env:WEBAPP_LOCK_TOKEN -ErrorAction SilentlyContinue
+node tools/lock.mjs release $job.token "Pushed peterkuo/us-medbill-shield, enabled Pages, and enqueued webApps directory update"
+```
 
 ## 已測項目與結果、實機待測項目
 - **單元與規格靜態驗收**（`node --test tools/verify.mjs`）：19/19 PASS（含 `shield-core.js` 2026/2025 FPL 常數、120/240 天計算、No Surprises Act `$400` GFE PPDR 驗證、離線單檔一致性、SW 預快取、GoatCounter 隔離、`tools/directory-names.json` 18 語系驗證）。
