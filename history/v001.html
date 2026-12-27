@@ -1,0 +1,1655 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="US Hospital Bill 501(r) Shield — Check ACA §501(r) nonprofit hospital Charity Care eligibility against Federal Poverty Level (FPL) guidelines and draft CPT itemized bill & No Surprises Act dispute letters 100% locally.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hospital Bill 501(r) Shield">
+  <meta property="og:description" content="Check US ACA §501(r) Charity Care FPL eligibility & generate formal CPT itemized bill and No Surprises Act dispute letters locally — zero upload.">
+  <title>Hospital Bill 501(r) Shield</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #2c382f;
+  --soft: #566359;
+  --accent: #345747;
+  --accent-ink: #ffffff;
+  --line: #dcdad0;
+  --warn: #7c4d1e;
+  --warn-bg: #f7efe2;
+  --ok-bg: #e8f0eb;
+  --radius: 12px;
+  --tap-min: 44px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+:root { --top-gap: 40px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+#versionLine {
+  font-size: 0.85rem;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.author-by { opacity: 0.9; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.region-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+button, select, input, textarea, #offline {
+  font: inherit;
+  color: inherit;
+  border-radius: var(--radius);
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+#help {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 880px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-head h1, .panel-head h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.quick-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-subtle {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+
+.result-card {
+  background: var(--ok-bg);
+  border: 1px solid #c6d6cc;
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+}
+
+.result-card[data-tier="steep"],
+.result-card[data-tier="partial"] {
+  background: #eff3ee;
+  border-color: #cfd8ce;
+}
+
+.result-card[data-tier="audit"] {
+  background: var(--warn-bg);
+  border-color: #e4d2b4;
+}
+
+.result-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tier-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.result-card[data-tier="audit"] .tier-badge {
+  color: var(--warn);
+}
+
+.fpl-readout {
+  font-size: clamp(1.75rem, 4.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.threshold-box {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.threshold-box span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--soft);
+}
+
+.threshold-box strong {
+  font-size: 1.05rem;
+}
+
+.result-headline {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.96rem;
+}
+
+.result-summary {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--soft);
+  line-height: 1.45;
+}
+
+.brackets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #00000014;
+  font-variant-numeric: tabular-nums;
+}
+
+.brackets span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--soft);
+}
+
+.brackets strong {
+  font-size: 0.92rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px 12px;
+}
+
+@media (min-width: 520px) {
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field label, .field-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.field input, .field select {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.field input:focus, .field select:focus {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.stepper button {
+  min-height: var(--tap-min);
+  border-radius: 0;
+  background: var(--surface-alt);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.stepper output {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.seg-btn {
+  flex: 1 1 auto;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  font-size: 0.88rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.seg-btn.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+.windows-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.window-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.window-row span { color: var(--soft); }
+.window-row strong { font-variant-numeric: tabular-nums; }
+
+.letter-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tab-btn {
+  min-height: var(--tap-min);
+  padding: 8px 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+  line-height: 1.25;
+}
+
+.tab-btn.is-active {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.nsa-subbox {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.nsa-subbox[hidden], .gfe-row[hidden] { display: none; }
+
+.gfe-row {
+  display: grid;
+  gap: 4px;
+}
+
+.gfe-row label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.gfe-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gfe-input-wrap input {
+  flex: 1 1 140px;
+  min-height: var(--tap-min);
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.gfe-status {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.optional-fields {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 12px;
+  background: var(--bg);
+}
+
+.optional-fields summary {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.optional-fields[open] { padding-bottom: 12px; }
+.compact-grid { margin-top: 6px; }
+.compact-grid input { background: var(--surface); }
+
+.letter-preview {
+  width: 100%;
+  min-height: 280px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: #fcfbf7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  resize: vertical;
+  color: var(--ink);
+}
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-primary {
+  flex: 2 1 150px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.btn-secondary {
+  flex: 1 1 92px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.disclaimer {
+  font-size: 0.82rem;
+  color: var(--soft);
+  line-height: 1.5;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+/* Help dialog & shared install / history styles */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+dialog h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 1rem 0 0.25rem; font-size: 0.96rem; }
+dialog p { margin: 0.25rem 0 0.65rem; font-size: 0.92rem; line-height: 1.5; }
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.25rem; padding-top: 1rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1; }
+#toast button {
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+@media print {
+  body { padding: 0; background: #fff; }
+  .topbar, .workspace > section:first-child, .letter-tabs, .nsa-subbox, .optional-fields, .action-bar, .disclaimer, dialog, #toast {
+    display: none !important;
+  }
+  .workspace, .panel { border: 0; padding: 0; background: #fff; }
+  .panel-head { display: none; }
+  .letter-preview {
+    border: 0;
+    padding: 0;
+    background: #fff;
+    font-size: 11pt;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <strong data-text="appName">Hospital Bill 501(r) Shield</strong>
+        <small id="versionLine" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> <span class="author-by">by TaiOne</span></small>
+      </div>
+      <div class="top-actions">
+        <span class="region-badge" aria-label="United States only">US</span>
+        <button id="help" type="button" aria-label="Help & Legal Sources" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Column: ACA §501(r) Eligibility & Statutory Windows -->
+      <section class="panel" aria-labelledby="eligHeading">
+        <div class="panel-head">
+          <h1 id="eligHeading">1. ACA §501(r) Charity Care Check</h1>
+          <div class="quick-tools">
+            <button id="loadExample" type="button" class="btn-subtle">Load Sample</button>
+            <button id="clearAll" type="button" class="btn-subtle">Clear</button>
+          </div>
+        </div>
+
+        <div class="result-card" id="resultCard" data-tier="free">
+          <div class="result-top">
+            <div>
+              <span class="tier-badge" id="tierBadge">Likely Free Care</span>
+              <div class="fpl-readout" id="fplPercent" dir="ltr">0% FPL</div>
+            </div>
+            <div class="threshold-box" dir="ltr">
+              <span>100% FPL</span>
+              <strong id="fpl100Value">$15,960</strong>
+            </div>
+          </div>
+          <p class="result-headline" id="resultHeadline"></p>
+          <p class="result-summary" id="resultSummary"></p>
+          <div class="brackets" dir="ltr">
+            <div><span>200% FPL</span><strong id="fpl200Value">$31,920</strong></div>
+            <div><span>300% FPL</span><strong id="fpl300Value">$47,880</strong></div>
+            <div><span>400% FPL</span><strong id="fpl400Value">$63,840</strong></div>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="regionSelect">US Region (HHS Poverty Guidelines)</label>
+            <select id="regionSelect">
+              <option value="contiguous">48 Contiguous States &amp; D.C.</option>
+              <option value="alaska">Alaska</option>
+              <option value="hawaii">Hawaii</option>
+            </select>
+          </div>
+
+          <div class="field field-year">
+            <span class="field-label" id="fplYearLabel">Guideline Year</span>
+            <div class="seg-group" role="group" aria-labelledby="fplYearLabel">
+              <button type="button" class="seg-btn is-active" id="year2026" data-year="2026">2026</button>
+              <button type="button" class="seg-btn" id="year2025" data-year="2025">2025</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="hhLabel">Household Size</span>
+            <div class="stepper" role="group" aria-labelledby="hhLabel">
+              <button id="hhMinus" type="button" aria-label="Decrease household size">−</button>
+              <output id="hhValue" dir="ltr">1</output>
+              <button id="hhPlus" type="button" aria-label="Increase household size">+</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="incomeInput">Annual Gross Household Income ($)</label>
+            <input id="incomeInput" type="number" inputmode="decimal" min="0" step="100" placeholder="e.g. 28000" value="28000">
+          </div>
+
+          <div class="field">
+            <label for="billInput">Hospital Bill Balance ($)</label>
+            <input id="billInput" type="number" inputmode="decimal" min="0" step="10" placeholder="e.g. 4850" value="4850">
+          </div>
+
+          <div class="field">
+            <label for="stmtDateInput">First Post-Discharge Bill Date</label>
+            <input id="stmtDateInput" type="date">
+          </div>
+        </div>
+
+        <div class="windows-card" id="windowsCard">
+          <div class="window-row">
+            <span>120-Day ECA Moratorium</span>
+            <strong id="ecaDeadline" dir="ltr">Enter bill date above</strong>
+          </div>
+          <div class="window-row">
+            <span>240-Day §501(r) Application Window</span>
+            <strong id="fapDeadline" dir="ltr">Enter bill date above</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Dispute & CPT Letter Generator -->
+      <section class="panel" aria-labelledby="letterHeading">
+        <div class="panel-head">
+          <h2 id="letterHeading">2. Formal Dispute &amp; CPT Letter</h2>
+        </div>
+
+        <div class="letter-tabs" role="tablist" aria-label="Letter template">
+          <button type="button" role="tab" class="tab-btn is-active" id="tabItemized" data-letter="itemized" aria-selected="true">CPT Itemized + Hold</button>
+          <button type="button" role="tab" class="tab-btn" id="tabCharity" data-letter="charity" aria-selected="false">501(r) Charity Care</button>
+          <button type="button" role="tab" class="tab-btn" id="tabNsa" data-letter="nsa" aria-selected="false">No Surprises Act</button>
+        </div>
+
+        <div id="nsaSubBox" class="nsa-subbox" hidden>
+          <div class="seg-group" role="group" aria-label="No Surprises Act dispute basis">
+            <button type="button" class="seg-btn is-active" id="nsaSurprise" data-nsa="surprise">Out-of-Network Balance Bill</button>
+            <button type="button" class="seg-btn" id="nsaGfe" data-nsa="gfe">Uninsured GFE &ge; $400 Overcharge</button>
+          </div>
+          <div id="gfeRow" class="gfe-row" hidden>
+            <label for="gfeInput">Good Faith Estimate Amount ($)</label>
+            <div class="gfe-input-wrap">
+              <input id="gfeInput" type="number" inputmode="decimal" min="0" step="10" placeholder="e.g. 1200">
+              <span id="gfeStatus" class="gfe-status" dir="ltr"></span>
+            </div>
+          </div>
+        </div>
+
+        <details class="optional-fields" id="optionalDetails">
+          <summary>Optional Letter Details (Hospital, Account #, Patient Name)</summary>
+          <div class="form-grid compact-grid">
+            <div class="field">
+              <label for="hospitalInput">Hospital / Provider Name</label>
+              <input id="hospitalInput" type="text" placeholder="[Hospital Billing Department]" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="accountInput">Account / Claim #</label>
+              <input id="accountInput" type="text" placeholder="[Account Number]" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="serviceDateInput">Date of Service</label>
+              <input id="serviceDateInput" type="date">
+            </div>
+            <div class="field">
+              <label for="patientInput">Patient Name</label>
+              <input id="patientInput" type="text" placeholder="[Patient Full Name]" autocomplete="off">
+            </div>
+          </div>
+        </details>
+
+        <textarea id="letterPreview" class="letter-preview" readonly aria-label="Generated dispute letter"></textarea>
+
+        <div class="action-bar">
+          <button id="copyLetter" type="button" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copy Letter</span>
+          </button>
+          <button id="downloadTxt" type="button" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Save .txt</span>
+          </button>
+          <button id="printLetter" type="button" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span>Print</span>
+          </button>
+          <button id="shareTool" type="button" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Share</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="disclaimer" role="note">
+      <strong>Local Estimation &amp; Template Notice (US Only):</strong> Calculated 100% locally in your browser with zero uploads. Based on <strong>2026 &amp; 2025 HHS Poverty Guidelines</strong>, <strong>IRC §501(r) / 26 CFR §1.501(r)</strong>, and the <strong>No Surprises Act (45 CFR §149)</strong>. This tool provides informational estimates and draft templates only—not formal legal, medical billing, or tax advice. Individual nonprofit hospital Financial Assistance Policies (FAPs) and state laws vary.
+    </aside>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Sources</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <h3>US-Only Scope &amp; Privacy</h3>
+      <p>Designed specifically for <strong>United States</strong> hospital bills. All income figures, dates, and optional patient details stay <strong>100% on your device</strong> (browser local storage only)—nothing is transmitted or uploaded. Tap <strong>Clear</strong> at any time to wipe saved inputs.</p>
+
+      <h3>Data &amp; Statutory Sources</h3>
+      <p><strong>Federal Poverty Level (FPL):</strong> Official <strong>2026 &amp; 2025 HHS Poverty Guidelines</strong> (48 Contiguous States &amp; D.C., Alaska, Hawaii). For example, 2026 100% FPL for 1 person is <strong>$15,960</strong> (+$5,680 per additional person in the 48 states).</p>
+      <p><strong>ACA §501(r) Nonprofit Hospitals:</strong> Under <strong>26 CFR §1.501(r)</strong>, tax-exempt hospitals must maintain a written Financial Assistance Policy (FAP), limit charges for eligible patients to <strong>Amounts Generally Billed (AGB)</strong>, wait at least <strong>120 days</strong> after the first post-discharge bill before Extraordinary Collection Actions (ECAs), and accept FAP applications for at least <strong>240 days</strong>.</p>
+      <p><strong>No Surprises Act (NSA):</strong> Under <strong>45 CFR §149</strong>, emergency care and out-of-network providers at in-network facilities cannot balance-bill insured patients beyond in-network cost-sharing. Uninsured/self-pay patients billed <strong>$400 or more</strong> above a Good Faith Estimate (GFE) can initiate federal Patient-Provider Dispute Resolution (PPDR) within <strong>120 calendar days</strong>.</p>
+      <p><strong>Disclaimer:</strong> For local estimation and informational drafting only — not formal legal, medical billing, or tax advice.</p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=us-medbill-shield&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more tools by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// US-only (A) class Beta: US English interface only (directory-names.json provides all 18 public listing labels).
+const messages = {
+  "en": {
+    "name": "English (US)",
+    "appName": "Hospital Bill 501(r) Shield",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Sources",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "otherApps": "Explore more tools by TaiOne ↗",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const base = String(tag).toLowerCase().replaceAll('_', '-').split('-')[0];
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure US medical billing eligibility & letter engine (no DOM dependencies).
+// Sources:
+// - 2026 & 2025 HHS Poverty Guidelines (ASPE / Federal Register)
+// - IRC § 501(r) & 26 CFR § 1.501(r)-1, -4, -5, -6 (120-day ECA moratorium, 240-day FAP window, AGB)
+// - Federal No Surprises Act, 45 CFR § 149.410 / § 149.420 / § 149.610 / § 149.620 ($400 GFE PPDR)
+
+const FPL_TABLES = Object.freeze({
+  2026: Object.freeze({
+    contiguous: Object.freeze({ label: '48 Contiguous States & D.C.', base1: 15960, increment: 5680 }),
+    alaska: Object.freeze({ label: 'Alaska', base1: 19950, increment: 7100 }),
+    hawaii: Object.freeze({ label: 'Hawaii', base1: 18360, increment: 6530 })
+  }),
+  2025: Object.freeze({
+    contiguous: Object.freeze({ label: '48 Contiguous States & D.C.', base1: 15650, increment: 5500 }),
+    alaska: Object.freeze({ label: 'Alaska', base1: 19550, increment: 6880 }),
+    hawaii: Object.freeze({ label: 'Hawaii', base1: 17990, increment: 6320 })
+  })
+});
+
+function clampInt(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function clampMoney(value, fallback = 0) {
+  const n = Number(String(value ?? '').replace(/[$,\s]/g, ''));
+  if (!Number.isFinite(n) || n < 0) return fallback;
+  return Math.min(100_000_000, Math.round(n * 100) / 100);
+}
+
+function formatMoney(amount) {
+  const n = Number(amount);
+  if (!Number.isFinite(n)) return '$0';
+  const hasCents = Math.abs(n - Math.round(n)) >= 0.005;
+  return '$' + n.toLocaleString('en-US', {
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0
+  });
+}
+
+function parseIsoDate(dateStr) {
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) return null;
+  const [y, m, d] = dateStr.trim().split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return dt;
+}
+
+function addDaysUtc(dt, days) {
+  const out = new Date(dt.getTime());
+  out.setUTCDate(out.getUTCDate() + days);
+  return out;
+}
+
+function formatUtcDate(dt) {
+  if (!dt) return '';
+  return dt.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC'
+  });
+}
+
+function computeFpl(regionKey, householdSize, year = 2026) {
+  const yearTable = FPL_TABLES[year] || FPL_TABLES[2026];
+  const row = yearTable[regionKey] || yearTable.contiguous;
+  const size = clampInt(householdSize, 1, 20, 1);
+  const fpl100 = row.base1 + (size - 1) * row.increment;
+  return {
+    year: FPL_TABLES[year] ? year : 2026,
+    regionKey: yearTable[regionKey] ? regionKey : 'contiguous',
+    regionLabel: row.label,
+    householdSize: size,
+    fpl100,
+    fpl200: fpl100 * 2,
+    fpl300: fpl100 * 3,
+    fpl400: fpl100 * 4
+  };
+}
+
+function assessEligibility(input = {}, todayDate = new Date()) {
+  const year = Number(input.fplYear) === 2025 ? 2025 : 2026;
+  const fpl = computeFpl(input.region, input.householdSize, year);
+  const income = clampMoney(input.income, 0);
+  const billAmount = clampMoney(input.billAmount, 0);
+  const gfeAmount = input.gfeAmount === '' || input.gfeAmount === null || input.gfeAmount === undefined
+    ? null
+    : clampMoney(input.gfeAmount, 0);
+
+  const fplRatio = fpl.fpl100 > 0 ? income / fpl.fpl100 : 0;
+  const fplPercent = Math.round(fplRatio * 100);
+
+  let tier = 'audit';
+  let headline = 'Above 400% FPL — Request Itemized Audit & AGB / Hardship Review';
+  let summary = 'Exceeds typical nonprofit hospital income cutoffs, though catastrophic medical-debt hardship clauses, prompt-pay discounts, and No Surprises Act rules may still reduce the balance.';
+  let badge = 'Audit / NSA';
+
+  if (fplPercent <= 200) {
+    tier = 'free';
+    headline = 'Likely 100% Charity Care Write-Off (<= 200% FPL)';
+    summary = 'Most IRC 501(r) nonprofit hospitals waive 100% of emergency and medically necessary charges at or below 200% FPL. Submit the Financial Assistance Policy (FAP) application promptly.';
+    badge = 'Likely Free Care';
+  } else if (fplPercent <= 300) {
+    tier = 'steep';
+    headline = 'Likely Steep Discount & AGB Cap (201%–300% FPL)';
+    summary = 'Most 501(r) policies grant 50%–100% sliding-scale discounts in this bracket and legally cap bills at Amounts Generally Billed (AGB) rather than gross chargemaster prices.';
+    badge = 'Likely Discount + AGB';
+  } else if (fplPercent <= 400) {
+    tier = 'partial';
+    headline = 'Possible Partial Assistance / State Cap (301%–400% FPL)';
+    summary = 'Many hospital systems and state charity care laws (e.g., CA, NY, WA, IL) extend partial sliding-scale discounts or AGB caps up to 350%–400% FPL.';
+    badge = 'Possible Partial Aid';
+  }
+
+  const parsedStmt = parseIsoDate(input.statementDate);
+  let windows = null;
+  if (parsedStmt) {
+    const todayUtc = new Date(Date.UTC(todayDate.getUTCFullYear(), todayDate.getUTCMonth(), todayDate.getUTCDate()));
+    const ecaEnd = addDaysUtc(parsedStmt, 120);
+    const fapEnd = addDaysUtc(parsedStmt, 240);
+    const msPerDay = 86400000;
+    const ecaDaysLeft = Math.ceil((ecaEnd.getTime() - todayUtc.getTime()) / msPerDay);
+    const fapDaysLeft = Math.ceil((fapEnd.getTime() - todayUtc.getTime()) / msPerDay);
+    windows = {
+      statementDateFormatted: formatUtcDate(parsedStmt),
+      ecaEndFormatted: formatUtcDate(ecaEnd),
+      fapEndFormatted: formatUtcDate(fapEnd),
+      ecaDaysLeft,
+      fapDaysLeft,
+      ecaActive: ecaDaysLeft >= 0,
+      fapActive: fapDaysLeft >= 0
+    };
+  }
+
+  let gfeCheck = null;
+  if (gfeAmount !== null && billAmount > 0) {
+    const diff = Math.round((billAmount - gfeAmount) * 100) / 100;
+    gfeCheck = {
+      gfeAmount,
+      billAmount,
+      difference: diff,
+      qualifiesPpdr: diff >= 400
+    };
+  }
+
+  return {
+    fpl,
+    income,
+    billAmount,
+    gfeAmount,
+    fplPercent,
+    tier,
+    badge,
+    headline,
+    summary,
+    windows,
+    gfeCheck
+  };
+}
+
+function cleanField(val, placeholder) {
+  const s = typeof val === 'string' ? val.trim() : '';
+  return s || placeholder;
+}
+
+function generateLetter(state = {}, assessment = null, todayDate = new Date()) {
+  const data = assessment || assessEligibility(state, todayDate);
+  const letterType = ['itemized', 'charity', 'nsa'].includes(state.letterType) ? state.letterType : 'itemized';
+  const nsaMode = state.nsaMode === 'gfe' ? 'gfe' : 'surprise';
+
+  const todayStr = formatUtcDate(new Date(Date.UTC(
+    todayDate.getUTCFullYear(), todayDate.getUTCMonth(), todayDate.getUTCDate()
+  )));
+  const hospital = cleanField(state.hospitalName, '[Hospital / Provider Billing Department]');
+  const patient = cleanField(state.patientName, '[Patient Full Name]');
+  const account = cleanField(state.accountNumber, '[Account / Statement Number]');
+  const serviceDate = state.serviceDate ? (formatUtcDate(parseIsoDate(state.serviceDate)) || state.serviceDate) : '[Date(s) of Service]';
+  const billText = data.billAmount > 0 ? formatMoney(data.billAmount) : '[Total Billed Amount]';
+  const incomeText = formatMoney(data.income);
+  const fplBaseText = formatMoney(data.fpl.fpl100);
+  const tierSentence = data.fplPercent <= 200
+    ? 'which falls at or below 200% FPL (typical benchmark for 100% free care).'
+    : data.fplPercent <= 400
+      ? 'which typically qualifies for sliding-scale Financial Assistance and an Amounts Generally Billed (AGB) cap.'
+      : 'and I request review under your Financial Assistance Policy, including any catastrophic hardship or AGB provisions.';
+
+  const windowLines = data.windows
+    ? [
+        `First Post-Discharge Statement Date: ${data.windows.statementDateFormatted}`,
+        `- 120-Day ECA Moratorium Through: ${data.windows.ecaEndFormatted} (26 CFR 1.501(r)-6)`,
+        `- 240-Day FAP Application Window Through: ${data.windows.fapEndFormatted} (26 CFR 1.501(r)-1)`
+      ].join('\n')
+    : 'Note: Under 26 CFR 1.501(r)-6, Extraordinary Collection Actions (ECAs) are prohibited for at least 120 days from the first post-discharge billing statement, and the FAP application period remains open for at least 240 days.';
+
+  if (letterType === 'itemized') {
+    return [
+      `Date: ${todayStr}`,
+      `To: ${hospital} — Patient Financial Services / Billing Department`,
+      `Patient: ${patient}`,
+      `Account / Claim #: ${account}`,
+      `Date(s) of Service: ${serviceDate}`,
+      `Billed Balance: ${billText}`,
+      '',
+      'RE: Formal Request for Itemized CPT/UB-04 Bill, Billing Hold, and IRC Section 501(r) Financial Assistance Information',
+      '',
+      'Dear Billing Manager,',
+      '',
+      'I am writing regarding the above-referenced medical bill. Before any payment arrangement or determination of responsibility, please provide the following within 30 days:',
+      '',
+      '1. Complete Itemized Statement: A full line-by-line itemized bill listing every charge with its corresponding CPT/HCPCS procedure code, ICD-10 diagnosis code, UB-04 revenue code, modifier, unit count, and separate facility vs. professional fee breakdown.',
+      '2. IRC Section 501(r) Financial Assistance Policy (FAP): If your facility is a tax-exempt 501(c)(3) hospital, please send your plain-language FAP summary, complete Financial Assistance application, and your current Amounts Generally Billed (AGB) percentage and look-back methodology under 26 CFR 1.501(r)-5.',
+      '3. Billing & Collections Hold: Please place this account on a formal billing and collections hold while the itemized bill is verified and Financial Assistance eligibility is evaluated.',
+      '',
+      windowLines,
+      '',
+      'Please send all requested records in writing to the mailing or portal address on file, and confirm receipt of this hold request.',
+      '',
+      'Sincerely,',
+      '',
+      patient
+    ].join('\n');
+  }
+
+  if (letterType === 'charity') {
+    return [
+      `Date: ${todayStr}`,
+      `To: ${hospital} — Financial Assistance / Charity Care Department`,
+      `Patient: ${patient}`,
+      `Account / Claim #: ${account}`,
+      `Date(s) of Service: ${serviceDate}`,
+      `Billed Balance: ${billText}`,
+      '',
+      'RE: Application & Request for IRC Section 501(r) Financial Assistance (Charity Care) and AGB Cap',
+      '',
+      'Dear Financial Assistance Team,',
+      '',
+      'I am formally requesting Financial Assistance (Charity Care) for the above-referenced hospital balance pursuant to Internal Revenue Code Section 501(r) and 26 CFR 1.501(r)-4 through 1.501(r)-6.',
+      '',
+      `Based on the ${data.fpl.year} HHS Federal Poverty Guidelines (${data.fpl.regionLabel}):`,
+      `- Household Size: ${data.fpl.householdSize}`,
+      `- Annual Gross Household Income: ${incomeText}`,
+      `- 100% Federal Poverty Level Baseline: ${fplBaseText}`,
+      `- Calculated Income Level: ${data.fplPercent}% FPL, ${tierSentence}`,
+      '',
+      'Specifically, I request that you:',
+      '1. Review this account for a full charity care write-off or sliding-scale discount under your Financial Assistance Policy.',
+      '2. Ensure that any remaining patient responsibility does not exceed Amounts Generally Billed (AGB) under 26 CFR 1.501(r)-5 (not gross chargemaster rates).',
+      '3. Suspend and, if applicable, reverse any Extraordinary Collection Actions (ECAs), credit reporting, or third-party collection referrals while this application is processed under 26 CFR 1.501(r)-6.',
+      '',
+      windowLines,
+      '',
+      'Enclosed / Attached Supporting Documentation (check as included):',
+      '[ ] Completed hospital Financial Assistance application form',
+      '[ ] Most recent federal tax return (Form 1040) or recent pay stubs / income statement',
+      '',
+      'Please provide written confirmation of receipt and your written eligibility determination.',
+      '',
+      'Sincerely,',
+      '',
+      patient
+    ].join('\n');
+  }
+
+  // No Surprises Act (NSA) Dispute Letter
+  if (nsaMode === 'gfe') {
+    const gfeText = data.gfeAmount !== null ? formatMoney(data.gfeAmount) : '[Good Faith Estimate Amount]';
+    const diffText = data.gfeCheck ? formatMoney(Math.max(0, data.gfeCheck.difference)) : '[Overcharge Difference >= $400]';
+    return [
+      `Date: ${todayStr}`,
+      `To: ${hospital} — Billing Compliance & Patient Disputes`,
+      `Patient: ${patient}`,
+      `Account / Claim #: ${account}`,
+      `Date(s) of Service: ${serviceDate}`,
+      `Good Faith Estimate (GFE): ${gfeText}`,
+      `Final Billed Amount: ${billText}`,
+      `Difference Over Estimate: ${diffText}`,
+      '',
+      'RE: No Surprises Act Dispute — Final Bill Exceeds Good Faith Estimate by $400 or More (45 CFR 149.610 / 149.620)',
+      '',
+      'Dear Billing Compliance Officer,',
+      '',
+      `I received care as an uninsured or self-pay patient and was provided (or entitled to) a written Good Faith Estimate (GFE) of ${gfeText}. The final bill of ${billText} exceeds the Good Faith Estimate by ${diffText}, which meets or exceeds the federal $400 dispute threshold under the No Surprises Act (45 CFR 149.620).`,
+      '',
+      'Please treat this letter as a formal request to:',
+      '1. Adjust the billed balance down to the Good Faith Estimate amount, OR provide written documentation of unforeseen medically necessary items/services that could not reasonably have been expected when the estimate was issued.',
+      '2. Suspend all billing due dates, late fees, interest, and collection referrals immediately. Under federal Patient-Provider Dispute Resolution (PPDR) rules, providers are prohibited from moving disputed bills to collections or assessing late fees while a timely dispute is pending.',
+      '',
+      'Note: Uninsured/self-pay patients have 120 calendar days from the initial bill date to initiate federal Patient-Provider Dispute Resolution (PPDR) with CMS if this matter is not resolved directly.',
+      '',
+      'Please respond in writing within 15 business days.',
+      '',
+      'Sincerely,',
+      '',
+      patient
+    ].join('\n');
+  }
+
+  return [
+    `Date: ${todayStr}`,
+    `To: ${hospital} — Billing Compliance & Patient Disputes`,
+    `Patient: ${patient}`,
+    `Account / Claim #: ${account}`,
+    `Date(s) of Service: ${serviceDate}`,
+    `Billed Balance: ${billText}`,
+    '',
+    'RE: Formal Dispute of Prohibited Out-of-Network Balance Bill Under the Federal No Surprises Act (45 CFR 149.410 / 149.420)',
+    '',
+    'Dear Billing Compliance Officer,',
+    '',
+    'I am formally disputing the above-referenced bill under the federal No Surprises Act (Public Law 116-260; 45 CFR 149.410 and 149.420).',
+    '',
+    'The care billed falls under federal surprise-billing protections because it involved:',
+    '[ ] Emergency services (including post-stabilization care), OR',
+    '[ ] Non-emergency services delivered by an out-of-network provider at an in-network hospital or ambulatory surgical center without valid, timely written notice and voluntary consent.',
+    '',
+    'Under the No Surprises Act, I cannot be balance-billed for out-of-network charges beyond my health plan’s standard in-network cost-sharing (copayment, coinsurance, or deductible). Please:',
+    '1. Immediately re-process or withdraw any balance-billing portion exceeding my in-network cost-sharing amount.',
+    '2. Place this account on an administrative hold and refrain from collections or credit reporting during review.',
+    '3. Provide a corrected statement showing only verified in-network cost-sharing or confirm submission to the federal Independent Dispute Resolution (IDR) process with my insurer.',
+    '',
+    'If this balance bill is not corrected, I intend to file a complaint with the CMS No Surprises Help Desk (1-800-985-3059) and relevant state regulators.',
+    '',
+    'Sincerely,',
+    '',
+    patient
+  ].join('\n');
+}
+
+const ShieldCore = {
+  FPL_TABLES,
+  computeFpl,
+  assessEligibility,
+  generateLetter,
+  formatMoney
+};
+
+if (typeof module !== 'undefined') module.exports = ShieldCore;
+if (typeof window !== 'undefined') window.ShieldCore = ShieldCore;
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const STORAGE_KEY = 'us-medbill-shield.state.v1';
+const PUBLIC_URL = 'https://peterkuo.github.io/us-medbill-shield/';
+
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+let toastTimer = 0;
+
+function showToast(message, durationMs = 2000, actionLabel = '', onAction = null) {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.replaceChildren();
+  const span = document.createElement('span');
+  span.textContent = String(message ?? '');
+  toast.append(span);
+  if (actionLabel && typeof onAction === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = actionLabel;
+    btn.onclick = () => {
+      hideToast();
+      onAction();
+    };
+    toast.append(btn);
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(hideToast, durationMs);
+}
+
+function hideToast() {
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+function defaultState() {
+  return {
+    schemaVersion: 1,
+    region: 'contiguous',
+    fplYear: 2026,
+    householdSize: 1,
+    income: '28000',
+    billAmount: '4850',
+    statementDate: '',
+    letterType: 'itemized',
+    nsaMode: 'surprise',
+    gfeAmount: '',
+    hospitalName: '',
+    accountNumber: '',
+    serviceDate: '',
+    patientName: ''
+  };
+}
+
+function loadState() {
+  const base = defaultState();
+  try {
+    const raw = localStorage.getItem('archive:us-medbill-shield:v001:' + STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return base;
+    return {
+      ...base,
+      region: ['contiguous', 'alaska', 'hawaii'].includes(parsed.region) ? parsed.region : base.region,
+      fplYear: Number(parsed.fplYear) === 2025 ? 2025 : 2026,
+      householdSize: Math.min(20, Math.max(1, Math.round(Number(parsed.householdSize) || 1))),
+      income: typeof parsed.income === 'string' || typeof parsed.income === 'number' ? String(parsed.income) : base.income,
+      billAmount: typeof parsed.billAmount === 'string' || typeof parsed.billAmount === 'number' ? String(parsed.billAmount) : base.billAmount,
+      statementDate: typeof parsed.statementDate === 'string' ? parsed.statementDate : '',
+      letterType: ['itemized', 'charity', 'nsa'].includes(parsed.letterType) ? parsed.letterType : base.letterType,
+      nsaMode: parsed.nsaMode === 'gfe' ? 'gfe' : 'surprise',
+      gfeAmount: typeof parsed.gfeAmount === 'string' || typeof parsed.gfeAmount === 'number' ? String(parsed.gfeAmount) : '',
+      hospitalName: typeof parsed.hospitalName === 'string' ? parsed.hospitalName : '',
+      accountNumber: typeof parsed.accountNumber === 'string' ? parsed.accountNumber : '',
+      serviceDate: typeof parsed.serviceDate === 'string' ? parsed.serviceDate : '',
+      patientName: typeof parsed.patientName === 'string' ? parsed.patientName : ''
+    };
+  } catch {
+    return base;
+  }
+}
+
+function saveState(nextState) {
+  try {
+    localStorage.setItem('archive:us-medbill-shield:v001:' + STORAGE_KEY, JSON.stringify(nextState));
+  } catch {}
+}
+
+let state = loadState();
+let undoSnapshot = null;
+
+function applyShellTranslations() {
+  const code = 'en';
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  el('help').setAttribute('aria-label', t.help);
+  el('close').setAttribute('aria-label', t.close);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'us-medbill-shield', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+}
+
+function syncInputsFromState() {
+  el('regionSelect').value = state.region;
+  el('hhValue').textContent = String(state.householdSize);
+  el('incomeInput').value = state.income;
+  el('billInput').value = state.billAmount;
+  el('stmtDateInput').value = state.statementDate;
+  el('gfeInput').value = state.gfeAmount;
+  el('hospitalInput').value = state.hospitalName;
+  el('accountInput').value = state.accountNumber;
+  el('serviceDateInput').value = state.serviceDate;
+  el('patientInput').value = state.patientName;
+
+  el('year2026').classList.toggle('is-active', state.fplYear === 2026);
+  el('year2025').classList.toggle('is-active', state.fplYear === 2025);
+
+  for (const [btnId, type] of [['tabItemized', 'itemized'], ['tabCharity', 'charity'], ['tabNsa', 'nsa']]) {
+    const active = state.letterType === type;
+    el(btnId).classList.toggle('is-active', active);
+    el(btnId).setAttribute('aria-selected', active ? 'true' : 'false');
+  }
+
+  el('nsaSubBox').hidden = state.letterType !== 'nsa';
+  el('nsaSurprise').classList.toggle('is-active', state.nsaMode === 'surprise');
+  el('nsaGfe').classList.toggle('is-active', state.nsaMode === 'gfe');
+  el('gfeRow').hidden = state.letterType !== 'nsa' || state.nsaMode !== 'gfe';
+}
+
+function render() {
+  const assessment = ShieldCore.assessEligibility(state);
+  const card = el('resultCard');
+  card.dataset.tier = assessment.tier;
+  el('tierBadge').textContent = assessment.badge;
+  el('fplPercent').textContent = assessment.fplPercent + '% FPL';
+  el('fpl100Value').textContent = ShieldCore.formatMoney(assessment.fpl.fpl100);
+  el('fpl200Value').textContent = ShieldCore.formatMoney(assessment.fpl.fpl200);
+  el('fpl300Value').textContent = ShieldCore.formatMoney(assessment.fpl.fpl300);
+  el('fpl400Value').textContent = ShieldCore.formatMoney(assessment.fpl.fpl400);
+  el('resultHeadline').textContent = assessment.headline;
+  el('resultSummary').textContent = assessment.summary;
+
+  if (assessment.windows) {
+    const ecaTag = assessment.windows.ecaActive
+      ? `${assessment.windows.ecaEndFormatted} (${assessment.windows.ecaDaysLeft}d left)`
+      : `${assessment.windows.ecaEndFormatted} (ended)`;
+    const fapTag = assessment.windows.fapActive
+      ? `${assessment.windows.fapEndFormatted} (${assessment.windows.fapDaysLeft}d left)`
+      : `${assessment.windows.fapEndFormatted} (ended)`;
+    el('ecaDeadline').textContent = ecaTag;
+    el('fapDeadline').textContent = fapTag;
+  } else {
+    el('ecaDeadline').textContent = 'Enter bill date above';
+    el('fapDeadline').textContent = 'Enter bill date above';
+  }
+
+  const gfeStatus = el('gfeStatus');
+  if (assessment.gfeCheck) {
+    const diff = assessment.gfeCheck.difference;
+    gfeStatus.textContent = assessment.gfeCheck.qualifiesPpdr
+      ? `+${ShieldCore.formatMoney(diff)} (>= $400 PPDR eligible)`
+      : diff > 0
+        ? `+${ShieldCore.formatMoney(diff)} (< $400 threshold)`
+        : 'Within estimate';
+  } else {
+    gfeStatus.textContent = '';
+  }
+
+  el('letterPreview').value = ShieldCore.generateLetter(state, assessment);
+  saveState(state);
+}
+
+function updateField(patch) {
+  state = { ...state, ...patch };
+  render();
+}
+
+el('regionSelect').onchange = e => updateField({ region: e.target.value });
+el('year2026').onclick = () => {
+  state.fplYear = 2026;
+  syncInputsFromState();
+  render();
+};
+el('year2025').onclick = () => {
+  state.fplYear = 2025;
+  syncInputsFromState();
+  render();
+};
+
+el('hhMinus').onclick = () => {
+  state.householdSize = Math.max(1, state.householdSize - 1);
+  syncInputsFromState();
+  render();
+};
+el('hhPlus').onclick = () => {
+  state.householdSize = Math.min(20, state.householdSize + 1);
+  syncInputsFromState();
+  render();
+};
+
+el('incomeInput').oninput = e => updateField({ income: e.target.value });
+el('billInput').oninput = e => updateField({ billAmount: e.target.value });
+el('stmtDateInput').oninput = e => updateField({ statementDate: e.target.value });
+el('gfeInput').oninput = e => updateField({ gfeAmount: e.target.value });
+el('hospitalInput').oninput = e => updateField({ hospitalName: e.target.value });
+el('accountInput').oninput = e => updateField({ accountNumber: e.target.value });
+el('serviceDateInput').oninput = e => updateField({ serviceDate: e.target.value });
+el('patientInput').oninput = e => updateField({ patientName: e.target.value });
+
+for (const [btnId, type] of [['tabItemized', 'itemized'], ['tabCharity', 'charity'], ['tabNsa', 'nsa']]) {
+  el(btnId).onclick = () => {
+    state.letterType = type;
+    syncInputsFromState();
+    render();
+  };
+}
+
+el('nsaSurprise').onclick = () => {
+  state.nsaMode = 'surprise';
+  syncInputsFromState();
+  render();
+};
+el('nsaGfe').onclick = () => {
+  state.nsaMode = 'gfe';
+  syncInputsFromState();
+  render();
+};
+
+el('loadExample').onclick = () => {
+  const today = new Date();
+  const stmt = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 14));
+  const svc = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - 28));
+  const iso = d => d.toISOString().slice(0, 10);
+  state = {
+    ...defaultState(),
+    region: 'contiguous',
+    fplYear: 2026,
+    householdSize: 3,
+    income: '46000',
+    billAmount: '6420',
+    statementDate: iso(stmt),
+    serviceDate: iso(svc),
+    hospitalName: 'Mercy General Nonprofit Medical Center',
+    accountNumber: 'ACCT-8841209',
+    patientName: 'Jordan Taylor',
+    gfeAmount: '1850'
+  };
+  syncInputsFromState();
+  render();
+  showToast('Sample case loaded (168% FPL, 3-person household)');
+};
+
+el('clearAll').onclick = () => {
+  undoSnapshot = { ...state };
+  state = {
+    ...defaultState(),
+    income: '',
+    billAmount: ''
+  };
+  try { localStorage.removeItem('archive:us-medbill-shield:v001:' + STORAGE_KEY); } catch {}
+  syncInputsFromState();
+  render();
+  showToast('Inputs cleared', 4500, 'Undo', () => {
+    if (!undoSnapshot) return;
+    state = undoSnapshot;
+    undoSnapshot = null;
+    syncInputsFromState();
+    render();
+    showToast('Restored previous inputs');
+  });
+};
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = el('letterPreview');
+    area.focus();
+    area.select();
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  }
+}
+
+el('copyLetter').onclick = async () => {
+  const text = el('letterPreview').value;
+  const ok = await copyTextSafe(text);
+  showToast(ok ? 'Letter copied to clipboard' : 'Select and copy the letter text above');
+};
+
+el('downloadTxt').onclick = () => {
+  const text = el('letterPreview').value;
+  const blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', `hospital-dispute-${state.letterType}.txt`);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Downloaded .txt letter locally');
+};
+
+el('printLetter').onclick = () => {
+  window.print();
+};
+
+el('shareTool').onclick = async () => {
+  const shareUrl = location.protocol === 'https:' ? location.origin + location.pathname : PUBLIC_URL;
+  const summary = `Hospital Bill 501(r) Shield — Check US nonprofit hospital Charity Care eligibility (FPL) & generate CPT / No Surprises Act dispute letters locally: ${shareUrl}`;
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'Hospital Bill 501(r) Shield',
+        text: 'Check US hospital 501(r) Charity Care eligibility & generate CPT / No Surprises Act dispute letters (100% local).',
+        url: shareUrl
+      });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyTextSafe(summary);
+  showToast(ok ? 'Tool link & summary copied (no personal data)' : 'Share link ready: ' + shareUrl);
+};
+
+el('help').onclick = () => dialog.showModal();
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !dialog.open) {
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error fallback so an unexpected exception never leaves a silent dead screen.
+window.addEventListener('error', () => {
+  showToast('Unexpected error occurred — tap Clear to reset', 4000);
+});
+
+applyShellTranslations();
+syncInputsFromState();
+render();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'us-medbill-shield-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
