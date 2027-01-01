@@ -1,0 +1,163 @@
+{
+  "appId": "us-medbill-shield",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "gfeAmountUsd": "1000.00",
+    "actualBillUsd": "1500.00",
+    "daysSinceOriginalBill": "30",
+    "billingScenario": "self_pay_gfe",
+    "usRegion": "contiguous",
+    "householdSize": "1",
+    "annualIncomeUsd": "28000.00"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "1,500.00",
+        null
+      ],
+      "min": "0",
+      "max": "1000000000",
+      "extra": [
+        ["0", 0],
+        ["400.00", 40000],
+        ["1500.00", 150000],
+        ["12345.67", 1234567],
+        ["-1.00", null],
+        ["1500.123", null]
+      ],
+      "basis": "US-MEDBILL-USD: Strict non-negative USD parser (0.00..10000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "gfeAmountField": {
+        "field": "gfeAmountUsd",
+        "outputId": "excessOverGfeUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1100.00", 40000],
+        "cases": [["", null], ["-1.00", null], ["10000000.01", null], ["1,000.00", null], ["1000.123", null]],
+        "basis": "Good Faith Estimate amount in USD (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "actualBillField": {
+        "field": "actualBillUsd",
+        "outputId": "excessOverGfeUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1400.00", 40000],
+        "cases": [["", null], ["-1.00", null], ["10000000.01", null], ["1,400.00", null], ["1400.123", null]],
+        "basis": "Final billed amount in USD (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "daysField": {
+        "field": "daysSinceOriginalBill",
+        "outputId": "ppdrDaysRemaining",
+        "evaluationDate": "2026-06-01",
+        "valid": ["120", 0],
+        "cases": [["", null], ["-1", null], ["3651", null], ["30.5", null], ["1,000", null]],
+        "basis": "Calendar days since initial bill (integer 0..3650)"
+      },
+      "billingScenarioField": {
+        "field": "billingScenario",
+        "outputId": "balanceBillProtected",
+        "evaluationDate": "2026-06-01",
+        "valid": ["oon_emergency", true],
+        "cases": [["", null], ["insured_in_network", null], ["dental", null]],
+        "basis": "No Surprises Act billing scenario enum (self_pay_gfe / oon_emergency / oon_in_network_facility)"
+      },
+      "usRegionField": {
+        "field": "usRegion",
+        "outputId": "fpl100Usd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["alaska", 1995000],
+        "cases": [["", null], ["puerto_rico", null], ["guam", null]],
+        "basis": "2026 HHS FPL US region enum (contiguous / alaska / hawaii)"
+      },
+      "householdSizeField": {
+        "field": "householdSize",
+        "outputId": "fpl100Usd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["4", 3300000],
+        "cases": [["", null], ["0", null], ["21", null], ["2.5", null]],
+        "basis": "Household size integer (1..20)"
+      },
+      "annualIncomeField": {
+        "field": "annualIncomeUsd",
+        "outputId": "charityTierCode",
+        "evaluationDate": "2026-06-01",
+        "valid": ["40000.00", 2],
+        "cases": [["", null], ["-1.00", null], ["10000000.01", null], ["28,000.00", null], ["28000.123", null]],
+        "basis": "Annual gross household income in USD (0.00..10000000.00, ungrouped, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "gfe400Cliff": {
+        "field": "actualBillUsd",
+        "outputId": "ppdrEligible",
+        "evaluationDate": "2026-06-01",
+        "before": ["1399.99", false],
+        "at": ["1400.00", true],
+        "after": ["1400.01", true],
+        "basis": "No Surprises Act PPDR $400 GFE threshold (GFE=$1,000, Day 30): +$399.99 is false; >= +$400.00 is true"
+      },
+      "ppdr120DayCliff": {
+        "field": "daysSinceOriginalBill",
+        "outputId": "ppdrEligible",
+        "evaluationDate": "2026-06-01",
+        "before": ["119", true],
+        "at": ["120", true],
+        "after": ["121", false],
+        "basis": "No Surprises Act 120-calendar-day PPDR filing cutoff (GFE=$1,000, Bill=$1,500): <= 120 days is true; Day 121 is false"
+      },
+      "fpl200Cliff": {
+        "field": "annualIncomeUsd",
+        "outputId": "charityTierCode",
+        "evaluationDate": "2026-06-01",
+        "before": ["31919.99", 1],
+        "at": ["31920.00", 1],
+        "after": ["31920.01", 2],
+        "basis": "2026 HHS 200% FPL cliff (Contiguous, household 1 = $31,920.00): <= $31,920.00 is Tier 1; $31,920.01 is Tier 2"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "Default self-pay GFE $1,000 vs Bill $1,500 Day 30 (+$500, PPDR eligible)", {}, {"excessOverGfeUsd": 50000, "disputableOverchargeUsd": 50000, "meets400Threshold": true, "within120Days": true, "balanceBillProtected": false, "ppdrEligible": true, "ppdrDaysRemaining": 90, "ppdrAdminFeeUsd": 2500, "ppdrUpfrontFeeDueUsd": 2500, "potentialPpdrSavingsUsd": 50000, "fpl100Usd": 1596000, "fplBps": 17544, "charityTierCode": 1, "ecaMoratoriumActive": true, "fapWindowActive": true, "fapDaysRemaining": 210}, "1500-1000=500 >= 400 and 30 <= 120 -> PPDR eligible; fee=$25; 28000/15960=175.44% FPL Tier 1"],
+    ["O02", "LAW-SPEC Case 1: GFE $1,000, Bill $1,400 exact +$400, Day 30 -> PPDR eligible", {"actualBillUsd": "1400.00", "daysSinceOriginalBill": "30"}, {"excessOverGfeUsd": 40000, "meets400Threshold": true, "within120Days": true, "ppdrEligible": true, "ppdrAdminFeeUsd": 2500, "ppdrUpfrontFeeDueUsd": 2500, "potentialPpdrSavingsUsd": 40000}, "Exact +$400.00 on Day 30 qualifies for CMS PPDR (S1)"],
+    ["O03", "LAW-SPEC Case 2: GFE $1,000, Bill $1,399 = +$399 < $400, Day 30 -> not eligible", {"actualBillUsd": "1399.00", "daysSinceOriginalBill": "30"}, {"excessOverGfeUsd": 39900, "disputableOverchargeUsd": 39900, "meets400Threshold": false, "within120Days": true, "ppdrEligible": false, "ppdrAdminFeeUsd": 2500, "ppdrUpfrontFeeDueUsd": 0, "potentialPpdrSavingsUsd": 0}, "+$399.00 < $400.00 threshold -> PPDR ineligible (S1)"],
+    ["O04", "LAW-SPEC Case 3: GFE $1,000, Bill $2,000, Day 121 > 120-day limit -> not eligible", {"actualBillUsd": "2000.00", "daysSinceOriginalBill": "121"}, {"excessOverGfeUsd": 100000, "meets400Threshold": true, "within120Days": false, "ppdrEligible": false, "ppdrDaysRemaining": 0, "ppdrUpfrontFeeDueUsd": 0, "potentialPpdrSavingsUsd": 0, "ecaMoratoriumActive": false, "fapWindowActive": true, "fapDaysRemaining": 119}, "Day 121 exceeds 120-calendar-day PPDR cutoff -> ppdrEligible=false (S1)"],
+    ["O05", "LAW-SPEC Case 4: GFE $1,000, Bill $2,000, Day 120 exact -> PPDR eligible", {"actualBillUsd": "2000.00", "daysSinceOriginalBill": "120"}, {"excessOverGfeUsd": 100000, "meets400Threshold": true, "within120Days": true, "ppdrEligible": true, "ppdrDaysRemaining": 0, "ppdrAdminFeeUsd": 2500, "ppdrUpfrontFeeDueUsd": 2500, "potentialPpdrSavingsUsd": 100000, "ecaMoratoriumActive": true, "fapWindowActive": true, "fapDaysRemaining": 120}, "Day 120 exact is within 120-calendar-day PPDR cutoff -> ppdrEligible=true (S1)"],
+    ["O06", "LAW-SPEC Case 5: Statutory CMS PPDR administrative fee is always $25.00", {"gfeAmountUsd": "500.00", "actualBillUsd": "950.00", "daysSinceOriginalBill": "10"}, {"excessOverGfeUsd": 45000, "ppdrEligible": true, "ppdrAdminFeeUsd": 2500, "ppdrUpfrontFeeDueUsd": 2500}, "CMS PPDR initiation administrative fee = $25.00 (2500 cents, credited back if patient prevails) (S1)"],
+    ["O07", "Penny cliff below $400: GFE $1,000.00 vs Bill $1,399.99 (+$399.99)", {"actualBillUsd": "1399.99"}, {"excessOverGfeUsd": 39999, "meets400Threshold": false, "ppdrEligible": false, "ppdrUpfrontFeeDueUsd": 0, "potentialPpdrSavingsUsd": 0}, "39999 cents < 40000 cents -> meets400Threshold=false"],
+    ["O08", "Penny cliff exact $400: GFE $1,000.00 vs Bill $1,400.00 (+$400.00)", {"actualBillUsd": "1400.00"}, {"excessOverGfeUsd": 40000, "meets400Threshold": true, "ppdrEligible": true, "ppdrUpfrontFeeDueUsd": 2500, "potentialPpdrSavingsUsd": 40000}, "40000 cents >= 40000 cents -> meets400Threshold=true"],
+    ["O09", "Penny cliff above $400: GFE $1,000.00 vs Bill $1,400.01 (+$400.01)", {"actualBillUsd": "1400.01"}, {"excessOverGfeUsd": 40001, "meets400Threshold": true, "ppdrEligible": true, "ppdrUpfrontFeeDueUsd": 2500, "potentialPpdrSavingsUsd": 40001}, "40001 cents >= 40000 cents -> ppdrEligible=true"],
+    ["O10", "Day 0 (initial bill date): full 120d PPDR & 240d FAP remaining", {"daysSinceOriginalBill": "0"}, {"within120Days": true, "ppdrEligible": true, "ppdrDaysRemaining": 120, "ecaMoratoriumActive": true, "fapWindowActive": true, "fapDaysRemaining": 240}, "Day 0: 120d PPDR/ECA left, 240d FAP left"],
+    ["O11", "Day 119 (1 day left before PPDR cutoff)", {"daysSinceOriginalBill": "119"}, {"within120Days": true, "ppdrEligible": true, "ppdrDaysRemaining": 1, "ecaMoratoriumActive": true, "fapWindowActive": true, "fapDaysRemaining": 121}, "Day 119: 1 day left for PPDR, 121 days left for FAP"],
+    ["O12", "Day 240 exact (501(r) FAP final day, PPDR expired)", {"daysSinceOriginalBill": "240"}, {"within120Days": false, "ppdrEligible": false, "ppdrDaysRemaining": 0, "ecaMoratoriumActive": false, "fapWindowActive": true, "fapDaysRemaining": 0}, "Day 240: PPDR & ECA expired, FAP window still active with 0 days left"],
+    ["O13", "Day 241 (both PPDR 120d and 501(r) FAP 240d expired)", {"daysSinceOriginalBill": "241"}, {"within120Days": false, "ppdrEligible": false, "ppdrDaysRemaining": 0, "ecaMoratoriumActive": false, "fapWindowActive": false, "fapDaysRemaining": 0}, "Day 241: exceeds both 120-day PPDR/ECA and 240-day FAP windows"],
+    ["O14", "Bill equals GFE ($1,000 vs $1,000 -> $0 excess)", {"actualBillUsd": "1000.00"}, {"excessOverGfeUsd": 0, "disputableOverchargeUsd": 0, "meets400Threshold": false, "ppdrEligible": false, "ppdrUpfrontFeeDueUsd": 0}, "No overcharge when bill == GFE"],
+    ["O15", "Bill lower than GFE ($800 vs $1,000 -> -$200 excess, $0 disputable)", {"actualBillUsd": "800.00"}, {"excessOverGfeUsd": -20000, "disputableOverchargeUsd": 0, "meets400Threshold": false, "ppdrEligible": false, "potentialPpdrSavingsUsd": 0}, "Bill below GFE yields -$200.00 excess and $0 disputable overcharge"],
+    ["O16", "Zero GFE ($0.00) with $400.00 bill -> +$400.00 qualifies", {"gfeAmountUsd": "0.00", "actualBillUsd": "400.00"}, {"excessOverGfeUsd": 40000, "meets400Threshold": true, "ppdrEligible": true, "potentialPpdrSavingsUsd": 40000}, "400 - 0 = 400 >= 400 -> PPDR eligible"],
+    ["O17", "Zero GFE ($0.00) with $399.99 bill -> below threshold", {"gfeAmountUsd": "0.00", "actualBillUsd": "399.99"}, {"excessOverGfeUsd": 39999, "meets400Threshold": false, "ppdrEligible": false, "potentialPpdrSavingsUsd": 0}, "399.99 - 0 < 400 -> PPDR ineligible"],
+    ["O18", "Insured OON Emergency (45 CFR 149.410): balance-bill banned, not self-pay PPDR", {"billingScenario": "oon_emergency", "actualBillUsd": "8500.00"}, {"balanceBillProtected": true, "ppdrEligible": false, "ppdrUpfrontFeeDueUsd": 0, "potentialPpdrSavingsUsd": 0, "ppdrAdminFeeUsd": 2500}, "Insured emergency OON care is protected by federal balance-billing ban (insurer IDR, not self-pay PPDR)"],
+    ["O19", "Insured OON Provider at In-Network Facility (45 CFR 149.420): balance-bill banned", {"billingScenario": "oon_in_network_facility", "actualBillUsd": "4200.00"}, {"balanceBillProtected": true, "ppdrEligible": false, "ppdrUpfrontFeeDueUsd": 0, "potentialPpdrSavingsUsd": 0, "ppdrAdminFeeUsd": 2500}, "Non-emergency OON provider at in-network facility without consent is balance-bill protected"],
+    ["O20", "Large surgery bill: GFE $12,500.00 vs Bill $28,750.50 Day 45", {"gfeAmountUsd": "12500.00", "actualBillUsd": "28750.50", "daysSinceOriginalBill": "45"}, {"excessOverGfeUsd": 1625050, "disputableOverchargeUsd": 1625050, "meets400Threshold": true, "within120Days": true, "ppdrEligible": true, "ppdrDaysRemaining": 75, "ppdrUpfrontFeeDueUsd": 2500, "potentialPpdrSavingsUsd": 1625050}, "28750.50 - 12500.00 = 16250.50; 120-45=75 days left"],
+    ["O21", "Fractional cents exact $400: GFE $1,234.56 vs Bill $1,634.56", {"gfeAmountUsd": "1234.56", "actualBillUsd": "1634.56"}, {"excessOverGfeUsd": 40000, "meets400Threshold": true, "ppdrEligible": true}, "163456 - 123456 = 40000 cents exact -> eligible"],
+    ["O22", "Fractional cents $399.99: GFE $1,234.56 vs Bill $1,634.55", {"gfeAmountUsd": "1234.56", "actualBillUsd": "1634.55"}, {"excessOverGfeUsd": 39999, "meets400Threshold": false, "ppdrEligible": false}, "163455 - 123456 = 39999 cents -> ineligible"],
+    ["O23", "2026 FPL Contiguous HH1 exact 200% FPL ($31,920.00 -> Tier 1)", {"annualIncomeUsd": "31920.00"}, {"fpl100Usd": 1596000, "fpl200Usd": 3192000, "fpl300Usd": 4788000, "fpl400Usd": 6384000, "fplBps": 20000, "charityTierCode": 1}, "Contiguous HH1 100% FPL=$15,960; 200%=$31,920 exact -> Tier 1"],
+    ["O24", "2026 FPL Contiguous HH1 $0.01 above 200% FPL ($31,920.01 -> Tier 2)", {"annualIncomeUsd": "31920.01"}, {"fpl200Usd": 3192000, "fplBps": 20000, "charityTierCode": 2}, "Strict dollar-threshold check: $31,920.01 > $31,920.00 -> Tier 2 despite 200.00% rounded bps"],
+    ["O25", "2026 FPL Contiguous HH1 exact 300% FPL ($47,880.00 -> Tier 2)", {"annualIncomeUsd": "47880.00"}, {"fpl300Usd": 4788000, "fplBps": 30000, "charityTierCode": 2}, "300% FPL = $47,880 exact -> Tier 2"],
+    ["O26", "2026 FPL Contiguous HH1 $0.01 above 300% FPL ($47,880.01 -> Tier 3)", {"annualIncomeUsd": "47880.01"}, {"fpl300Usd": 4788000, "charityTierCode": 3}, "$47,880.01 > $47,880.00 -> Tier 3"],
+    ["O27", "2026 FPL Contiguous HH1 exact 400% FPL ($63,840.00 -> Tier 3)", {"annualIncomeUsd": "63840.00"}, {"fpl400Usd": 6384000, "fplBps": 40000, "charityTierCode": 3}, "400% FPL = $63,840 exact -> Tier 3"],
+    ["O28", "2026 FPL Contiguous HH1 $0.01 above 400% FPL ($63,840.01 -> Tier 4)", {"annualIncomeUsd": "63840.01"}, {"fpl400Usd": 6384000, "charityTierCode": 4}, "$63,840.01 > $63,840.00 -> Tier 4"],
+    ["O29", "2026 FPL Contiguous HH4 ($33,000), income $66,000 exact 200% FPL", {"householdSize": "4", "annualIncomeUsd": "66000.00"}, {"fpl100Usd": 3300000, "fpl200Usd": 6600000, "fpl300Usd": 9900000, "fpl400Usd": 13200000, "fplBps": 20000, "charityTierCode": 1}, "15960 + 3*5680 = 33000; 200% = 66000 -> Tier 1"],
+    ["O30", "2026 FPL Alaska HH1 ($19,950), income $39,900 exact 200% FPL", {"usRegion": "alaska", "householdSize": "1", "annualIncomeUsd": "39900.00"}, {"fpl100Usd": 1995000, "fpl200Usd": 3990000, "fplBps": 20000, "charityTierCode": 1}, "Alaska HH1 100% FPL=$19,950; 200%=$39,900 -> Tier 1"],
+    ["O31", "2026 FPL Alaska HH3 ($34,150), income $70,000 -> Tier 2", {"usRegion": "alaska", "householdSize": "3", "annualIncomeUsd": "70000.00"}, {"fpl100Usd": 3415000, "fpl200Usd": 6830000, "fpl300Usd": 10245000, "fplBps": 20498, "charityTierCode": 2}, "Alaska HH3: 19950 + 2*7100 = 34150; 70000/34150=204.978%->20498 bps -> Tier 2"],
+    ["O32", "2026 FPL Hawaii HH1 ($18,360), income $55,080 exact 300% FPL", {"usRegion": "hawaii", "householdSize": "1", "annualIncomeUsd": "55080.00"}, {"fpl100Usd": 1836000, "fpl300Usd": 5508000, "fplBps": 30000, "charityTierCode": 2}, "Hawaii HH1 100% FPL=$18,360; 300%=$55,080 -> Tier 2"],
+    ["O33", "2026 FPL Hawaii HH5 ($44,480), income $150,000 -> Tier 3", {"usRegion": "hawaii", "householdSize": "5", "annualIncomeUsd": "150000.00"}, {"fpl100Usd": 4448000, "fpl400Usd": 17792000, "fplBps": 33723, "charityTierCode": 3}, "Hawaii HH5: 18360 + 4*6530 = 44480; 150000/44480=337.230%->33723 bps -> Tier 3"],
+    ["O34", "Zero income ($0) & max HH20 Contiguous ($123,880)", {"householdSize": "20", "annualIncomeUsd": "0.00"}, {"fpl100Usd": 12388000, "fpl200Usd": 24776000, "fplBps": 0, "charityTierCode": 1}, "15960 + 19*5680 = 123880; $0 income -> 0 bps Tier 1"]
+  ]
+}

@@ -1,0 +1,1312 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "us-medbill-shield",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "1,500.00",
+        null
+      ],
+      "min": "0",
+      "max": "1000000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "400.00",
+          40000
+        ],
+        [
+          "1500.00",
+          150000
+        ],
+        [
+          "12345.67",
+          1234567
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "1500.123",
+          null
+        ]
+      ],
+      "basis": "US-MEDBILL-USD: Strict non-negative USD parser (0.00..10000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "gfeAmountField": {
+        "field": "gfeAmountUsd",
+        "outputId": "excessOverGfeUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1100.00",
+          40000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "10000000.01",
+            null
+          ],
+          [
+            "1,000.00",
+            null
+          ],
+          [
+            "1000.123",
+            null
+          ]
+        ],
+        "basis": "Good Faith Estimate amount in USD (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "actualBillField": {
+        "field": "actualBillUsd",
+        "outputId": "excessOverGfeUsd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1400.00",
+          40000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "10000000.01",
+            null
+          ],
+          [
+            "1,400.00",
+            null
+          ],
+          [
+            "1400.123",
+            null
+          ]
+        ],
+        "basis": "Final billed amount in USD (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "daysField": {
+        "field": "daysSinceOriginalBill",
+        "outputId": "ppdrDaysRemaining",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "120",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "3651",
+            null
+          ],
+          [
+            "30.5",
+            null
+          ],
+          [
+            "1,000",
+            null
+          ]
+        ],
+        "basis": "Calendar days since initial bill (integer 0..3650)"
+      },
+      "billingScenarioField": {
+        "field": "billingScenario",
+        "outputId": "balanceBillProtected",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "oon_emergency",
+          true
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "insured_in_network",
+            null
+          ],
+          [
+            "dental",
+            null
+          ]
+        ],
+        "basis": "No Surprises Act billing scenario enum (self_pay_gfe / oon_emergency / oon_in_network_facility)"
+      },
+      "usRegionField": {
+        "field": "usRegion",
+        "outputId": "fpl100Usd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "alaska",
+          1995000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "puerto_rico",
+            null
+          ],
+          [
+            "guam",
+            null
+          ]
+        ],
+        "basis": "2026 HHS FPL US region enum (contiguous / alaska / hawaii)"
+      },
+      "householdSizeField": {
+        "field": "householdSize",
+        "outputId": "fpl100Usd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4",
+          3300000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "21",
+            null
+          ],
+          [
+            "2.5",
+            null
+          ]
+        ],
+        "basis": "Household size integer (1..20)"
+      },
+      "annualIncomeField": {
+        "field": "annualIncomeUsd",
+        "outputId": "charityTierCode",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "40000.00",
+          2
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "10000000.01",
+            null
+          ],
+          [
+            "28,000.00",
+            null
+          ],
+          [
+            "28000.123",
+            null
+          ]
+        ],
+        "basis": "Annual gross household income in USD (0.00..10000000.00, ungrouped, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "gfe400Cliff": {
+        "field": "actualBillUsd",
+        "outputId": "ppdrEligible",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "1399.99",
+          false
+        ],
+        "at": [
+          "1400.00",
+          true
+        ],
+        "after": [
+          "1400.01",
+          true
+        ],
+        "basis": "No Surprises Act PPDR $400 GFE threshold (GFE=$1,000, Day 30): +$399.99 is false; >= +$400.00 is true"
+      },
+      "ppdr120DayCliff": {
+        "field": "daysSinceOriginalBill",
+        "outputId": "ppdrEligible",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "119",
+          true
+        ],
+        "at": [
+          "120",
+          true
+        ],
+        "after": [
+          "121",
+          false
+        ],
+        "basis": "No Surprises Act 120-calendar-day PPDR filing cutoff (GFE=$1,000, Bill=$1,500): <= 120 days is true; Day 121 is false"
+      },
+      "fpl200Cliff": {
+        "field": "annualIncomeUsd",
+        "outputId": "charityTierCode",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "31919.99",
+          1
+        ],
+        "at": [
+          "31920.00",
+          1
+        ],
+        "after": [
+          "31920.01",
+          2
+        ],
+        "basis": "2026 HHS 200% FPL cliff (Contiguous, household 1 = $31,920.00): <= $31,920.00 is Tier 1; $31,920.01 is Tier 2"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 50000,
+        "disputableOverchargeUsd": 50000,
+        "meets400Threshold": true,
+        "within120Days": true,
+        "balanceBillProtected": false,
+        "ppdrEligible": true,
+        "ppdrDaysRemaining": 90,
+        "ppdrAdminFeeUsd": 2500,
+        "ppdrUpfrontFeeDueUsd": 2500,
+        "potentialPpdrSavingsUsd": 50000,
+        "fpl100Usd": 1596000,
+        "fplBps": 17544,
+        "charityTierCode": 1,
+        "ecaMoratoriumActive": true,
+        "fapWindowActive": true,
+        "fapDaysRemaining": 210
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Default self-pay GFE $1,000 vs Bill $1,500 Day 30 (+$500, PPDR eligible) — 1500-1000=500 >= 400 and 30 <= 120 -> PPDR eligible; fee=$25; 28000/15960=175.44% FPL Tier 1"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1400.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 40000,
+        "meets400Threshold": true,
+        "within120Days": true,
+        "ppdrEligible": true,
+        "ppdrAdminFeeUsd": 2500,
+        "ppdrUpfrontFeeDueUsd": 2500,
+        "potentialPpdrSavingsUsd": 40000
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: GFE $1,000, Bill $1,400 exact +$400, Day 30 -> PPDR eligible — Exact +$400.00 on Day 30 qualifies for CMS PPDR (S1)"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1399.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 39900,
+        "disputableOverchargeUsd": 39900,
+        "meets400Threshold": false,
+        "within120Days": true,
+        "ppdrEligible": false,
+        "ppdrAdminFeeUsd": 2500,
+        "ppdrUpfrontFeeDueUsd": 0,
+        "potentialPpdrSavingsUsd": 0
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: GFE $1,000, Bill $1,399 = +$399 < $400, Day 30 -> not eligible — +$399.00 < $400.00 threshold -> PPDR ineligible (S1)"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "2000.00",
+        "daysSinceOriginalBill": "121",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 100000,
+        "meets400Threshold": true,
+        "within120Days": false,
+        "ppdrEligible": false,
+        "ppdrDaysRemaining": 0,
+        "ppdrUpfrontFeeDueUsd": 0,
+        "potentialPpdrSavingsUsd": 0,
+        "ecaMoratoriumActive": false,
+        "fapWindowActive": true,
+        "fapDaysRemaining": 119
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: GFE $1,000, Bill $2,000, Day 121 > 120-day limit -> not eligible — Day 121 exceeds 120-calendar-day PPDR cutoff -> ppdrEligible=false (S1)"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "2000.00",
+        "daysSinceOriginalBill": "120",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 100000,
+        "meets400Threshold": true,
+        "within120Days": true,
+        "ppdrEligible": true,
+        "ppdrDaysRemaining": 0,
+        "ppdrAdminFeeUsd": 2500,
+        "ppdrUpfrontFeeDueUsd": 2500,
+        "potentialPpdrSavingsUsd": 100000,
+        "ecaMoratoriumActive": true,
+        "fapWindowActive": true,
+        "fapDaysRemaining": 120
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: GFE $1,000, Bill $2,000, Day 120 exact -> PPDR eligible — Day 120 exact is within 120-calendar-day PPDR cutoff -> ppdrEligible=true (S1)"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "500.00",
+        "actualBillUsd": "950.00",
+        "daysSinceOriginalBill": "10",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 45000,
+        "ppdrEligible": true,
+        "ppdrAdminFeeUsd": 2500,
+        "ppdrUpfrontFeeDueUsd": 2500
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Statutory CMS PPDR administrative fee is always $25.00 — CMS PPDR initiation administrative fee = $25.00 (2500 cents, credited back if patient prevails) (S1)"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1399.99",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 39999,
+        "meets400Threshold": false,
+        "ppdrEligible": false,
+        "ppdrUpfrontFeeDueUsd": 0,
+        "potentialPpdrSavingsUsd": 0
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Penny cliff below $400: GFE $1,000.00 vs Bill $1,399.99 (+$399.99) — 39999 cents < 40000 cents -> meets400Threshold=false"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1400.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 40000,
+        "meets400Threshold": true,
+        "ppdrEligible": true,
+        "ppdrUpfrontFeeDueUsd": 2500,
+        "potentialPpdrSavingsUsd": 40000
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Penny cliff exact $400: GFE $1,000.00 vs Bill $1,400.00 (+$400.00) — 40000 cents >= 40000 cents -> meets400Threshold=true"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1400.01",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 40001,
+        "meets400Threshold": true,
+        "ppdrEligible": true,
+        "ppdrUpfrontFeeDueUsd": 2500,
+        "potentialPpdrSavingsUsd": 40001
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Penny cliff above $400: GFE $1,000.00 vs Bill $1,400.01 (+$400.01) — 40001 cents >= 40000 cents -> ppdrEligible=true"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "0",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "within120Days": true,
+        "ppdrEligible": true,
+        "ppdrDaysRemaining": 120,
+        "ecaMoratoriumActive": true,
+        "fapWindowActive": true,
+        "fapDaysRemaining": 240
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Day 0 (initial bill date): full 120d PPDR & 240d FAP remaining — Day 0: 120d PPDR/ECA left, 240d FAP left"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "119",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "within120Days": true,
+        "ppdrEligible": true,
+        "ppdrDaysRemaining": 1,
+        "ecaMoratoriumActive": true,
+        "fapWindowActive": true,
+        "fapDaysRemaining": 121
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Day 119 (1 day left before PPDR cutoff) — Day 119: 1 day left for PPDR, 121 days left for FAP"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "240",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "within120Days": false,
+        "ppdrEligible": false,
+        "ppdrDaysRemaining": 0,
+        "ecaMoratoriumActive": false,
+        "fapWindowActive": true,
+        "fapDaysRemaining": 0
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Day 240 exact (501(r) FAP final day, PPDR expired) — Day 240: PPDR & ECA expired, FAP window still active with 0 days left"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "241",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "within120Days": false,
+        "ppdrEligible": false,
+        "ppdrDaysRemaining": 0,
+        "ecaMoratoriumActive": false,
+        "fapWindowActive": false,
+        "fapDaysRemaining": 0
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Day 241 (both PPDR 120d and 501(r) FAP 240d expired) — Day 241: exceeds both 120-day PPDR/ECA and 240-day FAP windows"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1000.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 0,
+        "disputableOverchargeUsd": 0,
+        "meets400Threshold": false,
+        "ppdrEligible": false,
+        "ppdrUpfrontFeeDueUsd": 0
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Bill equals GFE ($1,000 vs $1,000 -> $0 excess) — No overcharge when bill == GFE"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "800.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": -20000,
+        "disputableOverchargeUsd": 0,
+        "meets400Threshold": false,
+        "ppdrEligible": false,
+        "potentialPpdrSavingsUsd": 0
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Bill lower than GFE ($800 vs $1,000 -> -$200 excess, $0 disputable) — Bill below GFE yields -$200.00 excess and $0 disputable overcharge"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "0.00",
+        "actualBillUsd": "400.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 40000,
+        "meets400Threshold": true,
+        "ppdrEligible": true,
+        "potentialPpdrSavingsUsd": 40000
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Zero GFE ($0.00) with $400.00 bill -> +$400.00 qualifies — 400 - 0 = 400 >= 400 -> PPDR eligible"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "0.00",
+        "actualBillUsd": "399.99",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 39999,
+        "meets400Threshold": false,
+        "ppdrEligible": false,
+        "potentialPpdrSavingsUsd": 0
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Zero GFE ($0.00) with $399.99 bill -> below threshold — 399.99 - 0 < 400 -> PPDR ineligible"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "8500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "oon_emergency",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "balanceBillProtected": true,
+        "ppdrEligible": false,
+        "ppdrUpfrontFeeDueUsd": 0,
+        "potentialPpdrSavingsUsd": 0,
+        "ppdrAdminFeeUsd": 2500
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Insured OON Emergency (45 CFR 149.410): balance-bill banned, not self-pay PPDR — Insured emergency OON care is protected by federal balance-billing ban (insurer IDR, not self-pay PPDR)"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "4200.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "oon_in_network_facility",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "balanceBillProtected": true,
+        "ppdrEligible": false,
+        "ppdrUpfrontFeeDueUsd": 0,
+        "potentialPpdrSavingsUsd": 0,
+        "ppdrAdminFeeUsd": 2500
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Insured OON Provider at In-Network Facility (45 CFR 149.420): balance-bill banned — Non-emergency OON provider at in-network facility without consent is balance-bill protected"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "12500.00",
+        "actualBillUsd": "28750.50",
+        "daysSinceOriginalBill": "45",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 1625050,
+        "disputableOverchargeUsd": 1625050,
+        "meets400Threshold": true,
+        "within120Days": true,
+        "ppdrEligible": true,
+        "ppdrDaysRemaining": 75,
+        "ppdrUpfrontFeeDueUsd": 2500,
+        "potentialPpdrSavingsUsd": 1625050
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Large surgery bill: GFE $12,500.00 vs Bill $28,750.50 Day 45 — 28750.50 - 12500.00 = 16250.50; 120-45=75 days left"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1234.56",
+        "actualBillUsd": "1634.56",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 40000,
+        "meets400Threshold": true,
+        "ppdrEligible": true
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Fractional cents exact $400: GFE $1,234.56 vs Bill $1,634.56 — 163456 - 123456 = 40000 cents exact -> eligible"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1234.56",
+        "actualBillUsd": "1634.55",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "28000.00"
+      },
+      "expected": {
+        "excessOverGfeUsd": 39999,
+        "meets400Threshold": false,
+        "ppdrEligible": false
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Fractional cents $399.99: GFE $1,234.56 vs Bill $1,634.55 — 163455 - 123456 = 39999 cents -> ineligible"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "31920.00"
+      },
+      "expected": {
+        "fpl100Usd": 1596000,
+        "fpl200Usd": 3192000,
+        "fpl300Usd": 4788000,
+        "fpl400Usd": 6384000,
+        "fplBps": 20000,
+        "charityTierCode": 1
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Contiguous HH1 exact 200% FPL ($31,920.00 -> Tier 1) — Contiguous HH1 100% FPL=$15,960; 200%=$31,920 exact -> Tier 1"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "31920.01"
+      },
+      "expected": {
+        "fpl200Usd": 3192000,
+        "fplBps": 20000,
+        "charityTierCode": 2
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Contiguous HH1 $0.01 above 200% FPL ($31,920.01 -> Tier 2) — Strict dollar-threshold check: $31,920.01 > $31,920.00 -> Tier 2 despite 200.00% rounded bps"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "47880.00"
+      },
+      "expected": {
+        "fpl300Usd": 4788000,
+        "fplBps": 30000,
+        "charityTierCode": 2
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Contiguous HH1 exact 300% FPL ($47,880.00 -> Tier 2) — 300% FPL = $47,880 exact -> Tier 2"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "47880.01"
+      },
+      "expected": {
+        "fpl300Usd": 4788000,
+        "charityTierCode": 3
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Contiguous HH1 $0.01 above 300% FPL ($47,880.01 -> Tier 3) — $47,880.01 > $47,880.00 -> Tier 3"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "63840.00"
+      },
+      "expected": {
+        "fpl400Usd": 6384000,
+        "fplBps": 40000,
+        "charityTierCode": 3
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Contiguous HH1 exact 400% FPL ($63,840.00 -> Tier 3) — 400% FPL = $63,840 exact -> Tier 3"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "1",
+        "annualIncomeUsd": "63840.01"
+      },
+      "expected": {
+        "fpl400Usd": 6384000,
+        "charityTierCode": 4
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Contiguous HH1 $0.01 above 400% FPL ($63,840.01 -> Tier 4) — $63,840.01 > $63,840.00 -> Tier 4"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "4",
+        "annualIncomeUsd": "66000.00"
+      },
+      "expected": {
+        "fpl100Usd": 3300000,
+        "fpl200Usd": 6600000,
+        "fpl300Usd": 9900000,
+        "fpl400Usd": 13200000,
+        "fplBps": 20000,
+        "charityTierCode": 1
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Contiguous HH4 ($33,000), income $66,000 exact 200% FPL — 15960 + 3*5680 = 33000; 200% = 66000 -> Tier 1"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "alaska",
+        "householdSize": "1",
+        "annualIncomeUsd": "39900.00"
+      },
+      "expected": {
+        "fpl100Usd": 1995000,
+        "fpl200Usd": 3990000,
+        "fplBps": 20000,
+        "charityTierCode": 1
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Alaska HH1 ($19,950), income $39,900 exact 200% FPL — Alaska HH1 100% FPL=$19,950; 200%=$39,900 -> Tier 1"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "alaska",
+        "householdSize": "3",
+        "annualIncomeUsd": "70000.00"
+      },
+      "expected": {
+        "fpl100Usd": 3415000,
+        "fpl200Usd": 6830000,
+        "fpl300Usd": 10245000,
+        "fplBps": 20498,
+        "charityTierCode": 2
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Alaska HH3 ($34,150), income $70,000 -> Tier 2 — Alaska HH3: 19950 + 2*7100 = 34150; 70000/34150=204.978%->20498 bps -> Tier 2"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "hawaii",
+        "householdSize": "1",
+        "annualIncomeUsd": "55080.00"
+      },
+      "expected": {
+        "fpl100Usd": 1836000,
+        "fpl300Usd": 5508000,
+        "fplBps": 30000,
+        "charityTierCode": 2
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Hawaii HH1 ($18,360), income $55,080 exact 300% FPL — Hawaii HH1 100% FPL=$18,360; 300%=$55,080 -> Tier 2"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "hawaii",
+        "householdSize": "5",
+        "annualIncomeUsd": "150000.00"
+      },
+      "expected": {
+        "fpl100Usd": 4448000,
+        "fpl400Usd": 17792000,
+        "fplBps": 33723,
+        "charityTierCode": 3
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "2026 FPL Hawaii HH5 ($44,480), income $150,000 -> Tier 3 — Hawaii HH5: 18360 + 4*6530 = 44480; 150000/44480=337.230%->33723 bps -> Tier 3"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "us-medbill-shield-2026",
+      "input": {
+        "gfeAmountUsd": "1000.00",
+        "actualBillUsd": "1500.00",
+        "daysSinceOriginalBill": "30",
+        "billingScenario": "self_pay_gfe",
+        "usRegion": "contiguous",
+        "householdSize": "20",
+        "annualIncomeUsd": "0.00"
+      },
+      "expected": {
+        "fpl100Usd": 12388000,
+        "fpl200Usd": 24776000,
+        "fplBps": 0,
+        "charityTierCode": 1
+      },
+      "sourceRefs": [
+        "https://www.cms.gov/medical-bill-rights/help/dispute-a-bill"
+      ],
+      "derivation": [
+        "Zero income ($0) & max HH20 Contiguous ($123,880) — 15960 + 19*5680 = 123880; $0 income -> 0 bps Tier 1"
+      ]
+    }
+  ]
+}

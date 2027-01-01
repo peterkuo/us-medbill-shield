@@ -1,0 +1,307 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "1,500.00",
+      null
+    ],
+    "min": "0",
+    "max": "1000000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "400.00",
+        40000
+      ],
+      [
+        "1500.00",
+        150000
+      ],
+      [
+        "12345.67",
+        1234567
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "1500.123",
+        null
+      ]
+    ],
+    "basis": "US-MEDBILL-USD: Strict non-negative USD parser (0.00..10000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "gfeAmountField": {
+      "field": "gfeAmountUsd",
+      "outputId": "excessOverGfeUsd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1100.00",
+        40000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "1,000.00",
+          null
+        ],
+        [
+          "1000.123",
+          null
+        ]
+      ],
+      "basis": "Good Faith Estimate amount in USD (0.00..10000000.00, ungrouped, <=2dp)"
+    },
+    "actualBillField": {
+      "field": "actualBillUsd",
+      "outputId": "excessOverGfeUsd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1400.00",
+        40000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "1,400.00",
+          null
+        ],
+        [
+          "1400.123",
+          null
+        ]
+      ],
+      "basis": "Final billed amount in USD (0.00..10000000.00, ungrouped, <=2dp)"
+    },
+    "daysField": {
+      "field": "daysSinceOriginalBill",
+      "outputId": "ppdrDaysRemaining",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "120",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "3651",
+          null
+        ],
+        [
+          "30.5",
+          null
+        ],
+        [
+          "1,000",
+          null
+        ]
+      ],
+      "basis": "Calendar days since initial bill (integer 0..3650)"
+    },
+    "billingScenarioField": {
+      "field": "billingScenario",
+      "outputId": "balanceBillProtected",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "oon_emergency",
+        true
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "insured_in_network",
+          null
+        ],
+        [
+          "dental",
+          null
+        ]
+      ],
+      "basis": "No Surprises Act billing scenario enum (self_pay_gfe / oon_emergency / oon_in_network_facility)"
+    },
+    "usRegionField": {
+      "field": "usRegion",
+      "outputId": "fpl100Usd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "alaska",
+        1995000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "puerto_rico",
+          null
+        ],
+        [
+          "guam",
+          null
+        ]
+      ],
+      "basis": "2026 HHS FPL US region enum (contiguous / alaska / hawaii)"
+    },
+    "householdSizeField": {
+      "field": "householdSize",
+      "outputId": "fpl100Usd",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "4",
+        3300000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "21",
+          null
+        ],
+        [
+          "2.5",
+          null
+        ]
+      ],
+      "basis": "Household size integer (1..20)"
+    },
+    "annualIncomeField": {
+      "field": "annualIncomeUsd",
+      "outputId": "charityTierCode",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "40000.00",
+        2
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "28,000.00",
+          null
+        ],
+        [
+          "28000.123",
+          null
+        ]
+      ],
+      "basis": "Annual gross household income in USD (0.00..10000000.00, ungrouped, <=2dp)"
+    }
+  },
+  "boundaries": {
+    "gfe400Cliff": {
+      "field": "actualBillUsd",
+      "outputId": "ppdrEligible",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "1399.99",
+        false
+      ],
+      "at": [
+        "1400.00",
+        true
+      ],
+      "after": [
+        "1400.01",
+        true
+      ],
+      "basis": "No Surprises Act PPDR $400 GFE threshold (GFE=$1,000, Day 30): +$399.99 is false; >= +$400.00 is true"
+    },
+    "ppdr120DayCliff": {
+      "field": "daysSinceOriginalBill",
+      "outputId": "ppdrEligible",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "119",
+        true
+      ],
+      "at": [
+        "120",
+        true
+      ],
+      "after": [
+        "121",
+        false
+      ],
+      "basis": "No Surprises Act 120-calendar-day PPDR filing cutoff (GFE=$1,000, Bill=$1,500): <= 120 days is true; Day 121 is false"
+    },
+    "fpl200Cliff": {
+      "field": "annualIncomeUsd",
+      "outputId": "charityTierCode",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "31919.99",
+        1
+      ],
+      "at": [
+        "31920.00",
+        1
+      ],
+      "after": [
+        "31920.01",
+        2
+      ],
+      "basis": "2026 HHS 200% FPL cliff (Contiguous, household 1 = $31,920.00): <= $31,920.00 is Tier 1; $31,920.01 is Tier 2"
+    }
+  }
+}

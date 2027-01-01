@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "us-medbill-shield",
+  "defaultLang": "en",
+  "accent": "#0f766e",
+  "accentSoft": "#f0fdfa",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "28cb34f01b5d31eac549dec14ac0822d4ae129040c733406e46d22a8b77b3b27",
+    "site.js": "6ff5ab5abfcaf49a7c2627a7ba8870013276fe5e136113c6185b87d7d5e2b31f",
+    "download.js": "00e467f8dfb54553d05d4d48f5833c61df52d9d2f9f001bc408b1a3f25f6588d",
+    "style.css": "e08aa516695755d4378d8a67843fb65bbca44729a08509923f4e57b2fcf03d11"
+  }
+}

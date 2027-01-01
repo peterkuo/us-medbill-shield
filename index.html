@@ -1,23 +1,27 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" data-region="US">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="US Hospital Bill 501(r) Shield — Check ACA §501(r) nonprofit hospital Charity Care eligibility against Federal Poverty Level (FPL) guidelines and draft CPT itemized bill & No Surprises Act dispute letters 100% locally.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Check 2026 US No Surprises Act Good Faith Estimate ($400 PPDR threshold, 120-day filing cutoff, $25 admin fee, OON balance-billing ban) and ACA §501(r) nonprofit hospital Charity Care eligibility (2026 HHS FPL) 100% offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Hospital Bill 501(r) Shield">
-  <meta property="og:description" content="Check US ACA §501(r) Charity Care FPL eligibility & generate formal CPT itemized bill and No Surprises Act dispute letters locally — zero upload.">
-  <title>Hospital Bill 501(r) Shield</title>
+  <meta property="og:title" content="Hospital Bill 501(r) &amp; No Surprises Shield (US)">
+  <meta property="og:description" content="Offline 2026 US medical bill shield: CMS No Surprises Act GFE $400 PPDR check, 120-day cutoff, $25 admin fee, OON balance-bill ban, and 2026 HHS FPL §501(r) Charity Care tiers.">
+  <title>US MedBill Shield — No Surprises Act &amp; 501(r) (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
-  <script defer src="./shield-core.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,228 +29,207 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
-        <strong data-text="appName">Hospital Bill 501(r) Shield</strong>
-        <small id="versionLine" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span> <span class="author-by">by TaiOne</span></small>
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M12 5.5l5.5 2.4v4.3c0 3.3-2.3 5.9-5.5 6.8-3.2-.9-5.5-3.5-5.5-6.8V7.9L12 5.5zm0 3.5v5m-2.5-2.5h5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">US MedBill Shield 2026</strong>
+        </div>
+        <span class="sub" data-text="appSub">No Surprises Act GFE $400 · 120d PPDR · $25 Fee · ACA §501(r) FPL</span>
       </div>
       <div class="top-actions">
-        <span class="region-badge" aria-label="United States only">US</span>
-        <button id="help" type="button" aria-label="Help & Legal Sources" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="es">ES</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="us-medbill-shield-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <div class="workspace">
-      <!-- Left Column: ACA §501(r) Eligibility & Statutory Windows -->
-      <section class="panel" aria-labelledby="eligHeading">
-        <div class="panel-head">
-          <h1 id="eligHeading">1. ACA §501(r) Charity Care Check</h1>
-          <div class="quick-tools">
-            <button id="loadExample" type="button" class="btn-subtle">Load Sample</button>
-            <button id="clearAll" type="button" class="btn-subtle">Clear</button>
-          </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">US Federal No Surprises Act (GFE ≥$400 · ≤120d PPDR · $25 Fee · OON Ban) &amp; 2026 HHS FPL / ACA §501(r)</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Medical Bill Shield Summary">
+      <div class="ms-item"><span data-text="msExcess">GFE Overcharge</span><strong id="msExcessVal">+$500.00</strong></div>
+      <div class="ms-item"><span data-text="msPpdr">PPDR Status</span><strong id="msPpdrVal">Eligible (90d)</strong></div>
+      <div class="ms-item"><span data-text="msFpl">501(r) FPL</span><strong id="msFplVal">175.4% (T1)</strong></div>
+    </section>
+
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Bill, GFE &amp; Household Profile (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
 
-        <div class="result-card" id="resultCard" data-tier="free">
-          <div class="result-top">
-            <div>
-              <span class="tier-badge" id="tierBadge">Likely Free Care</span>
-              <div class="fpl-readout" id="fplPercent" dir="ltr">0% FPL</div>
-            </div>
-            <div class="threshold-box" dir="ltr">
-              <span>100% FPL</span>
-              <strong id="fpl100Value">$15,960</strong>
-            </div>
-          </div>
-          <p class="result-headline" id="resultHeadline"></p>
-          <p class="result-summary" id="resultSummary"></p>
-          <div class="brackets" dir="ltr">
-            <div><span>200% FPL</span><strong id="fpl200Value">$31,920</strong></div>
-            <div><span>300% FPL</span><strong id="fpl300Value">$47,880</strong></div>
-            <div><span>400% FPL</span><strong id="fpl400Value">$63,840</strong></div>
-          </div>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="ppdrEligible" data-text="presetPpdr">PPDR +$500</button>
+          <button type="button" class="chip" data-preset="day120Cliff" data-text="presetDay120">Day 120 Cliff</button>
+          <button type="button" class="chip" data-preset="day121Expired" data-text="presetDay121">Day 121 Late</button>
+          <button type="button" class="chip" data-preset="oonEmergency" data-text="presetOon">OON Emergency</button>
         </div>
 
-        <div class="form-grid">
+        <div class="fields-grid">
           <div class="field">
-            <label for="regionSelect">US Region (HHS Poverty Guidelines)</label>
-            <select id="regionSelect">
-              <option value="contiguous">48 Contiguous States &amp; D.C.</option>
-              <option value="alaska">Alaska</option>
-              <option value="hawaii">Hawaii</option>
+            <label for="gfeAmountUsd" data-text="lblGfe">Good Faith Estimate ($)</label>
+            <input id="gfeAmountUsd" name="gfeAmountUsd" type="text" inputmode="decimal" autocomplete="off" value="1000.00">
+            <small class="hint" data-text="hintGfe">Written GFE for uninsured/self-pay care (USD, ungrouped). Enter 0.00 if no GFE applies.</small>
+          </div>
+          <div class="field">
+            <label for="actualBillUsd" data-text="lblBill">Final Billed Amount ($)</label>
+            <input id="actualBillUsd" name="actualBillUsd" type="text" inputmode="decimal" autocomplete="off" value="1500.00">
+            <small class="hint" data-text="hintBill">Final bill from the same provider/facility (USD, ungrouped). Must exceed GFE by ≥$400 for PPDR.</small>
+          </div>
+          <div class="field">
+            <label for="daysSinceOriginalBill" data-text="lblDays">Days Since Initial Bill</label>
+            <input id="daysSinceOriginalBill" name="daysSinceOriginalBill" type="text" inputmode="numeric" autocomplete="off" value="30">
+            <small class="hint" data-text="hintDays">Calendar days since first bill (0–3650). ≤120d for CMS PPDR &amp; 501(r) ECA hold; ≤240d for 501(r) FAP.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="billingScenario" data-text="lblScenario">No Surprises Act Pathway</label>
+            <select id="billingScenario" name="billingScenario">
+              <option value="self_pay_gfe" data-text="scenSelfPay" selected>Self-Pay / Uninsured GFE</option>
+              <option value="oon_emergency" data-text="scenOonEr">OON Emergency Care</option>
+              <option value="oon_in_network_facility" data-text="scenOonFac">OON at In-Network Hosp.</option>
             </select>
+            <small class="hint" data-text="hintScenario">Self-pay uses CMS PPDR ($400 / 120d / $25 fee). Insured OON emergency &amp; in-network facility balance bills are banned.</small>
           </div>
-
-          <div class="field field-year">
-            <span class="field-label" id="fplYearLabel">Guideline Year</span>
-            <div class="seg-group" role="group" aria-labelledby="fplYearLabel">
-              <button type="button" class="seg-btn is-active" id="year2026" data-year="2026">2026</button>
-              <button type="button" class="seg-btn" id="year2025" data-year="2025">2025</button>
-            </div>
+          <div class="field field-wide">
+            <label for="usRegion" data-text="lblRegion">US Region (2026 HHS FPL)</label>
+            <select id="usRegion" name="usRegion">
+              <option value="contiguous" data-text="regContig" selected>48 Contiguous States/DC</option>
+              <option value="alaska" data-text="regAlaska">Alaska</option>
+              <option value="hawaii" data-text="regHawaii">Hawaii</option>
+            </select>
+            <small class="hint" data-text="hintRegion">Official 2026 HHS Federal Poverty Guidelines region for nonprofit hospital §501(r) Charity Care.</small>
           </div>
-
           <div class="field">
-            <span class="field-label" id="hhLabel">Household Size</span>
-            <div class="stepper" role="group" aria-labelledby="hhLabel">
-              <button id="hhMinus" type="button" aria-label="Decrease household size">−</button>
-              <output id="hhValue" dir="ltr">1</output>
-              <button id="hhPlus" type="button" aria-label="Increase household size">+</button>
-            </div>
+            <label for="householdSize" data-text="lblHousehold">Household Size (1–20)</label>
+            <input id="householdSize" name="householdSize" type="text" inputmode="numeric" autocomplete="off" value="1">
+            <small class="hint" data-text="hintHousehold">People in tax household (1–20). 2026 48-state base is $15,960 + $5,680 per added person.</small>
           </div>
-
           <div class="field">
-            <label for="incomeInput">Annual Gross Household Income ($)</label>
-            <input id="incomeInput" type="number" inputmode="decimal" min="0" step="100" placeholder="e.g. 28000" value="28000">
-          </div>
-
-          <div class="field">
-            <label for="billInput">Hospital Bill Balance ($)</label>
-            <input id="billInput" type="number" inputmode="decimal" min="0" step="10" placeholder="e.g. 4850" value="4850">
-          </div>
-
-          <div class="field">
-            <label for="stmtDateInput">First Post-Discharge Bill Date</label>
-            <input id="stmtDateInput" type="date">
+            <label for="annualIncomeUsd" data-text="lblIncome">Annual Household Income ($)</label>
+            <input id="annualIncomeUsd" name="annualIncomeUsd" type="text" inputmode="decimal" autocomplete="off" value="28000.00">
+            <small class="hint" data-text="hintIncome">Gross annual household income (USD, ungrouped) to evaluate §501(r) Charity Care FPL tier.</small>
           </div>
         </div>
 
-        <div class="windows-card" id="windowsCard">
-          <div class="window-row">
-            <span>120-Day ECA Moratorium</span>
-            <strong id="ecaDeadline" dir="ltr">Enter bill date above</strong>
-          </div>
-          <div class="window-row">
-            <span>240-Day §501(r) Application Window</span>
-            <strong id="fapDeadline" dir="ltr">Enter bill date above</strong>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
         </div>
       </section>
 
-      <!-- Right Column: Dispute & CPT Letter Generator -->
-      <section class="panel" aria-labelledby="letterHeading">
-        <div class="panel-head">
-          <h2 id="letterHeading">2. Formal Dispute &amp; CPT Letter</h2>
-        </div>
-
-        <div class="letter-tabs" role="tablist" aria-label="Letter template">
-          <button type="button" role="tab" class="tab-btn is-active" id="tabItemized" data-letter="itemized" aria-selected="true">CPT Itemized + Hold</button>
-          <button type="button" role="tab" class="tab-btn" id="tabCharity" data-letter="charity" aria-selected="false">501(r) Charity Care</button>
-          <button type="button" role="tab" class="tab-btn" id="tabNsa" data-letter="nsa" aria-selected="false">No Surprises Act</button>
-        </div>
-
-        <div id="nsaSubBox" class="nsa-subbox" hidden>
-          <div class="seg-group" role="group" aria-label="No Surprises Act dispute basis">
-            <button type="button" class="seg-btn is-active" id="nsaSurprise" data-nsa="surprise">Out-of-Network Balance Bill</button>
-            <button type="button" class="seg-btn" id="nsaGfe" data-nsa="gfe">Uninsured GFE &ge; $400 Overcharge</button>
-          </div>
-          <div id="gfeRow" class="gfe-row" hidden>
-            <label for="gfeInput">Good Faith Estimate Amount ($)</label>
-            <div class="gfe-input-wrap">
-              <input id="gfeInput" type="number" inputmode="decimal" min="0" step="10" placeholder="e.g. 1200">
-              <span id="gfeStatus" class="gfe-status" dir="ltr"></span>
-            </div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">PPDR Dispute &amp; 501(r) Eligibility</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
         </div>
 
-        <details class="optional-fields" id="optionalDetails">
-          <summary>Optional Letter Details (Hospital, Account #, Patient Name)</summary>
-          <div class="form-grid compact-grid">
-            <div class="field">
-              <label for="hospitalInput">Hospital / Provider Name</label>
-              <input id="hospitalInput" type="text" placeholder="[Hospital Billing Department]" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="accountInput">Account / Claim #</label>
-              <input id="accountInput" type="text" placeholder="[Account Number]" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="serviceDateInput">Date of Service</label>
-              <input id="serviceDateInput" type="date">
-            </div>
-            <div class="field">
-              <label for="patientInput">Patient Name</label>
-              <input id="patientInput" type="text" placeholder="[Patient Full Name]" autocomplete="off">
-            </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiExcess">Overcharge vs GFE</span>
+            <strong id="kpiExcessVal" class="kpi-value">+$500.00</strong>
           </div>
-        </details>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiPpdr">CMS PPDR Eligibility</span>
+            <strong id="kpiPpdrVal" class="kpi-value">Eligible (90d left)</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiFee">PPDR Admin Fee</span>
+            <strong id="kpiFeeVal" class="kpi-value">$25.00 (credited if win)</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiFpl">2026 FPL &amp; §501(r)</span>
+            <strong id="kpiFplVal" class="kpi-value">175.44% · Tier 1</strong>
+          </div>
+        </div>
 
-        <textarea id="letterPreview" class="letter-preview" readonly aria-label="Generated dispute letter"></textarea>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">2026 Statutory Check Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowGfeVsBill">GFE vs Final Bill</dt><dd id="rowGfeVsBillVal">—</dd></div>
+            <div><dt data-text="rowExcess">Excess Over GFE ($400 Threshold)</dt><dd id="rowExcessVal">—</dd></div>
+            <div><dt data-text="rowWindow120">PPDR 120-Day Filing Window</dt><dd id="rowWindow120Val">—</dd></div>
+            <div><dt data-text="rowPpdrStatus">Federal PPDR Eligibility</dt><dd id="rowPpdrStatusVal">—</dd></div>
+            <div><dt data-text="rowPpdrFee">CMS PPDR Admin Fee</dt><dd id="rowPpdrFeeVal">—</dd></div>
+            <div><dt data-text="rowPpdrSavings">Potential PPDR Reduction</dt><dd id="rowPpdrSavingsVal">—</dd></div>
+            <div><dt data-text="rowOonBan">Insured OON Balance-Bill Ban</dt><dd id="rowOonBanVal">—</dd></div>
+            <div><dt data-text="rowFplBase">2026 100% / 200% FPL Baseline</dt><dd id="rowFplBaseVal">—</dd></div>
+            <div><dt data-text="rowFplPct">Household Income % of FPL</dt><dd id="rowFplPctVal">—</dd></div>
+            <div><dt data-text="rowCharityTier">ACA §501(r) Charity Care Tier</dt><dd id="rowCharityTierVal">—</dd></div>
+            <div><dt data-text="row501rWindows">§501(r) 120d ECA / 240d FAP Windows</dt><dd id="row501rWindowsVal">—</dd></div>
+          </dl>
+        </div>
 
-        <div class="action-bar">
-          <button id="copyLetter" type="button" class="btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span>Copy Letter</span>
-          </button>
-          <button id="downloadTxt" type="button" class="btn-secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Save .txt</span>
-          </button>
-          <button id="printLetter" type="button" class="btn-secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            <span>Print</span>
-          </button>
-          <button id="shareTool" type="button" class="btn-secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            <span>Share</span>
-          </button>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
       </section>
     </div>
 
-    <aside class="disclaimer" role="note">
-      <strong>Local Estimation &amp; Template Notice (US Only):</strong> Calculated 100% locally in your browser with zero uploads. Based on <strong>2026 &amp; 2025 HHS Poverty Guidelines</strong>, <strong>IRC §501(r) / 26 CFR §1.501(r)</strong>, and the <strong>No Surprises Act (45 CFR §149)</strong>. This tool provides informational estimates and draft templates only—not formal legal, medical billing, or tax advice. Individual nonprofit hospital Financial Assistance Policies (FAPs) and state laws vary.
-    </aside>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.cms.gov/medical-bill-rights/help/dispute-a-bill" target="_blank" rel="noopener noreferrer">CMS — No Surprises Act Good Faith Estimates &amp; Patient-Provider Dispute Resolution ($400 Threshold, 120 Days, $25 Fee)</a></li>
+        <li><a href="https://www.cms.gov/medical-bill-rights" target="_blank" rel="noopener noreferrer">CMS — Understand Your Rights Against Surprise Medical Bills (Emergency &amp; Out-of-Network Balance-Billing Protections)</a></li>
+        <li><a href="https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines" target="_blank" rel="noopener noreferrer">HHS ASPE — 2026 Federal Poverty Guidelines (48 States/D.C., Alaska, Hawaii)</a></li>
+        <li><a href="https://www.irs.gov/charities-non-profits/financial-assistance-policy-and-emergency-medical-care-policy-section-501r4" target="_blank" rel="noopener noreferrer">IRS — Financial Assistance Policy &amp; Emergency Medical Care Policy (IRC §501(r) 120-Day ECA / 240-Day FAP)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Sources</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <div class="help-section">
-      <h3>US-Only Scope &amp; Privacy</h3>
-      <p>Designed specifically for <strong>United States</strong> hospital bills. All income figures, dates, and optional patient details stay <strong>100% on your device</strong> (browser local storage only)—nothing is transmitted or uploaded. Tap <strong>Clear</strong> at any time to wipe saved inputs.</p>
-
-      <h3>Data &amp; Statutory Sources</h3>
-      <p><strong>Federal Poverty Level (FPL):</strong> Official <strong>2026 &amp; 2025 HHS Poverty Guidelines</strong> (48 Contiguous States &amp; D.C., Alaska, Hawaii). For example, 2026 100% FPL for 1 person is <strong>$15,960</strong> (+$5,680 per additional person in the 48 states).</p>
-      <p><strong>ACA §501(r) Nonprofit Hospitals:</strong> Under <strong>26 CFR §1.501(r)</strong>, tax-exempt hospitals must maintain a written Financial Assistance Policy (FAP), limit charges for eligible patients to <strong>Amounts Generally Billed (AGB)</strong>, wait at least <strong>120 days</strong> after the first post-discharge bill before Extraordinary Collection Actions (ECAs), and accept FAP applications for at least <strong>240 days</strong>.</p>
-      <p><strong>No Surprises Act (NSA):</strong> Under <strong>45 CFR §149</strong>, emergency care and out-of-network providers at in-network facilities cannot balance-bill insured patients beyond in-network cost-sharing. Uninsured/self-pay patients billed <strong>$400 or more</strong> above a Good Faith Estimate (GFE) can initiate federal Patient-Provider Dispute Resolution (PPDR) within <strong>120 calendar days</strong>.</p>
-      <p><strong>Disclaimer:</strong> For local estimation and informational drafting only — not formal legal, medical billing, or tax advice.</p>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
     </div>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>us-medbill-shield-2026</code> · <span id="activeVersion">v004</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="us-medbill-shield.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=us-medbill-shield&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more tools by TaiOne ↗</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 </body>
 </html>

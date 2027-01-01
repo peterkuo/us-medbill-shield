@@ -1,0 +1,76 @@
+{
+  "slug": "us-medbill-shield",
+  "region": "US",
+  "modelFamily": "M12",
+  "defaultLang": "en",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Hospital Bill 501(r) Shield (US)",
+  "displayNameZh": "美國醫院帳單減免與異議信",
+  "shortName": "US MedBill Shield",
+  "descriptionEn": "Check 2026 US No Surprises Act Good Faith Estimate ($400 PPDR threshold, 120-day filing cutoff, $25 admin fee, OON balance-billing ban) and ACA §501(r) nonprofit hospital Charity Care eligibility (2026 HHS FPL) 100% offline.",
+  "langs": ["en", "es", "zh-TW"],
+  "presets": {
+    "ppdrEligible": {
+      "gfeAmountUsd": "1000.00",
+      "actualBillUsd": "1500.00",
+      "daysSinceOriginalBill": "30",
+      "billingScenario": "self_pay_gfe",
+      "usRegion": "contiguous",
+      "householdSize": "1",
+      "annualIncomeUsd": "28000.00"
+    },
+    "day120Cliff": {
+      "gfeAmountUsd": "1000.00",
+      "actualBillUsd": "2000.00",
+      "daysSinceOriginalBill": "120",
+      "billingScenario": "self_pay_gfe",
+      "usRegion": "contiguous",
+      "householdSize": "3",
+      "annualIncomeUsd": "46000.00"
+    },
+    "day121Expired": {
+      "gfeAmountUsd": "1000.00",
+      "actualBillUsd": "2000.00",
+      "daysSinceOriginalBill": "121",
+      "billingScenario": "self_pay_gfe",
+      "usRegion": "contiguous",
+      "householdSize": "2",
+      "annualIncomeUsd": "55000.00"
+    },
+    "oonEmergency": {
+      "gfeAmountUsd": "0.00",
+      "actualBillUsd": "6420.00",
+      "daysSinceOriginalBill": "14",
+      "billingScenario": "oon_emergency",
+      "usRegion": "contiguous",
+      "householdSize": "3",
+      "annualIncomeUsd": "46000.00"
+    }
+  },
+  "directoryNames": {
+    "en": "Hospital Bill 501(r) Shield (US)",
+    "zh-TW": "美國醫院帳單減免與異議信",
+    "zh-CN": "美国医院账单减免与异议信",
+    "ja": "米国病院費減免・異議書",
+    "ko": "미국 병원비 감면·이의서",
+    "es": "Alivio de Facturas Médicas (EE. UU.)",
+    "pt": "Alívio de Contas Hospitalares (EUA)",
+    "fr": "Recours Facture Hôpital (É.-U.)",
+    "de": "Krankenhausrechnung-Hilfe (USA)",
+    "it": "Aiuto Conti Ospedalieri (USA)",
+    "ru": "Списание счетов клиник США",
+    "tr": "ABD Hastane Fatura İtirazı",
+    "ar": "إعفاء فواتير المستشفيات (أمريكا)",
+    "hi": "अमेरिकी अस्पताल बिल राहत",
+    "bn": "মার্কিন হাসপাতাল বিল ছাড়",
+    "id": "Keringanan Tagihan RS (AS)",
+    "vi": "Miễn giảm viện phí Mỹ 501(r)",
+    "th": "ลดหย่อนค่ารักษา รพ. สหรัฐฯ"
+  },
+  "lawScopeZh": "美國聯邦《無驚喜法案》（No Surprises Act，GFE 善意估價 $400 差額門檻、120 個日曆日 PPDR 申訴期限、$25 行政費、急診／網路內院所禁止餘額帳單）與 ACA §501(r) 非營利醫院慈善減免（2026 HHS FPL 貧窮線、120 天禁止催收與 240 天申請期）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "美國 No Surprises Act GFE $400／120 天 PPDR 資格、$25 行政費與 2026 HHS FPL 501(r) 慈善減免即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（GFE 差額、PPDR 資格／期限、FPL 減免級距）與完整明細",
+  "phoneReasonZh": "行動裝置快速檢核美國醫院帳單 GFE $400 門檻、120 天申訴期限與 501(r) 慈善減免資格",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 CMS No Surprises Act 與 IRS §501(r) 法定明細、CSV 匯出與 A4 列印存檔"
+}
